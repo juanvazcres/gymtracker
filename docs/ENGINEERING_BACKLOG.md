@@ -10,7 +10,7 @@ Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests rep
 | --- | --- | --- |
 | GT-ENG-01: baseline documental | Completado | `4ea193c02ee5bc9101107467d5967bde8df9bf31`, rama `chore/agentic-development`; `main` en `a948fd7` según referencias locales |
 | Equipo de implementación | Smoke Test de solo lectura superado; perfiles nuevos sin seguimiento | Planner, TDD Guide, Developer; escritura y ejecución de pruebas aún no verificadas |
-| GT-ENG-02: infraestructura mínima de testing | Próximo trabajo; sin instalación aprobada | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 |
+| GT-ENG-02: infraestructura mínima de testing | Completado en el alcance autorizado; verificaciones y límites abajo | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 parcial |
 | GT-ENG-03: caracterización | Pendiente | Depende de infraestructura aprobada |
 | GT-FIX-01: asociación histórica por identidad | Pendiente | AUD-01; RF-005; HU-007; AC-008 (parcial) |
 | GT-DATA-01: respaldo y recuperación | Pendiente; puerta previa si se afecta esquema existente | AUD-16; RF-006; HU-006; AC-022/AC-024 |
@@ -18,12 +18,61 @@ Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests rep
 
 Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
 
-### Precisiones para la siguiente tarea
+### Resultado de GT-ENG-02 — 2026-12-09
+
+Rama: `chore/gt-eng-02-test-infrastructure`. Baseline: `dddecc2c18a064865115df70a6bcb305ce8d463c`. El PO aceptó el ensayo aislado de instalación, tipos, pruebas y build, así como el veredicto favorable de la revisión multiagente. Autorizó el ajuste final, la documentación y un único commit local sujeto a controles satisfactorios. Esto no autoriza GT-ENG-03 ni AUD-01.
+
+Se añadieron seis dependencias de desarrollo fijadas, scripts de pruebas y tipos, configuración Vitest independiente de la PWA, TypeScript estricto para pruebas y dos smoke tests con datos sintéticos. La estructura efectiva y sus límites se documentan en [TESTING_STRATEGY.md](TESTING_STRATEGY.md). No se modificaron producción, esquema IndexedDB, `pnpm-lock.yaml` ni `tsconfig.tsbuildinfo`.
+
+Actualizaciones transitivas aceptadas, verificadas comparando el lockfile con el baseline:
+
+| Dependencia | Anterior | Aceptada |
+| --- | --- | --- |
+| `@jridgewell/sourcemap-codec` | 1.5.5 | 1.6.0 |
+| `picomatch` | 4.0.4 | 4.0.7 |
+| `tinyglobby` | 0.2.15 | 0.2.17 |
+
+#### Evidencia conservada y controles finales
+
+El ensayo previo se conserva en `/tmp/gt-eng-02-repro.KCQqDnVU/`: `REPORT.md`, `preparation.json`, `final-state.json`, `artifacts.json` y `logs/`. Es evidencia temporal local, ajena al commit; su conservación permanente no está garantizada. Se resume aquí para mantener el resultado en el repositorio.
+
+Se preparó una copia desde `git archive HEAD` y se superpusieron los ocho archivos del harness con igualdad byte por byte y SHA-256. No se copiaron `node_modules`, datos personales ni perfiles del navegador. Entorno: Node 22.13.0 y npm 10.9.2. La instalación usó configuración y caché aisladas; los controles posteriores bloquearon sockets de red distintos de AF_UNIX. Se verificó que los originales conservaron sus huellas.
+
+| Comando en la copia aislada | Resultado anterior aceptado |
+| --- | --- |
+| `npm ci --ignore-scripts --engine-strict --strict-peer-deps --no-audit --no-fund --registry=https://registry.npmjs.org` | Código 0; 630 paquetes; sin scripts de instalación |
+| `npm ls --depth=0` | Código 0; sin errores de resolución |
+| `npm run typecheck` | Código 0; sin diagnósticos |
+| `npm run typecheck:tests` | Código 0; sin diagnósticos |
+| `npm test` | Código 0; 1 archivo, 2 pruebas aprobadas |
+| `npm run build` | Código 0; Vite 6.4.2, 2413 módulos; PWA 1.2.0, 5 entradas de precache (805.96 KiB) |
+
+Después de ese ensayo cambiaron exclusivamente `tests/smoke.test.tsx`, `docs/ENGINEERING_BACKLOG.md` y el nuevo `docs/TESTING_STRATEGY.md`. Los otros siete archivos del harness conservan las huellas del ensayo. En particular, `package.json`: `472db066ce661c204526f36d2f908698d00eac696e6b3706ff1cf2761f9668b1`; `package-lock.json`: `93d6865f09ac110db632b7e662e60937f65e0ed976f1bd572c3c791d28206459`. No se repitieron instalación ni build, por instrucción del PO.
+
+Controles finales ejecutados en el repositorio con la prueba ajustada: `npm run typecheck` y `npm run typecheck:tests`, ambos código 0 sin diagnósticos; `npm test`, código 0 con 2/2 pruebas y 1/1 archivo aprobados; `git diff --check`, código 0. La revisión del diff preparado y `git diff --cached --check` son controles adicionales previos al commit. No se ejecutaron lint, cobertura ni pruebas de navegador.
+
+#### Revisión y ajuste final
+
+Revisión multiagente previa aceptada por el PO: arquitectura, código y seguridad sin bloqueadores. El orquestador instanció después `gymtracker_tdd_guide` con escritura exclusiva en `tests/smoke.test.tsx`. El agente creó `expectedLog = structuredClone(log)` antes de guardar y mantuvo `toStrictEqual([expectedLog])`. La expectativa independiente conserva IDs, unidades, ceros, campos ausentes y `undefined` explícitos, y evita que una futura mutación del argumento altere también el valor esperado. El agente inspeccionó el aislamiento; no ejecutó controles ni cambió producción. El orquestador revisó el ajuste y ejecutó los controles finales.
+
+Se recuperó del reporte original de `gymtracker_architect` el hallazgo opcional LOW sobre Node: Vitest 5.1.2 requiere `^22.12.0 || ^24.0.0 || >=26.0.0`, mientras el proyecto no declara versión de Node. Un colaborador podría usar un Node admitido por Vite pero incompatible con Vitest. La estrategia documenta ese requisito y el entorno validado, sin modificar `engines`, versiones ni dependencias.
+
+Skills de este cierre: `ecc:verification-loop` por el orquestador, adaptada a los controles autorizados; `ecc:react-testing` por el agente TDD. El ensayo anterior registra `ecc:terminal-ops`; la revisión anterior registra `ecc:react-testing` en revisión de código. No se repitió esa revisión ni se instanciaron nuevos revisores en este cierre.
+
+#### Advertencias y hallazgos pendientes
+
+- npm informó deprecaciones de `whatwg-encoding@3.1.1`, `sourcemap-codec@1.4.8`, `source-map@0.8.0-beta.0` y `glob@11.1.0`. El aviso de glob menciona vulnerabilidades; no se ejecutó auditoría ni se aplicaron reparaciones.
+- Vite advirtió un chunk superior a 500 kB: JS principal de 706.98 kB, 206.11 kB gzip. Browserslist informó datos de `caniuse-lite` de nueve meses. Sin actualizaciones.
+- Inspección estática del build anterior: HTML `lang=es`, manifest `lang=en`; iconos fuera de las cinco entradas del precache; ambos PNG PWA de 180×180 frente a los tamaños declarados 192×192 y 512×512. Se confirmó que los PNG coinciden con `public/` del baseline: condiciones preexistentes. Quedan pendientes, sin corregir.
+- Las 17 referencias inspeccionadas resolvían bajo `/gymtracker/`; existían SW y módulo Workbox, con registro y scope correctos estáticamente. Esto no verifica instalación, actualización, apertura en frío ni funcionamiento offline.
+- AUD-12 queda atendido en su parte de infraestructura de pruebas. ESLint sigue diferido como cambio separado. Los smoke tests no completan AC-002, AC-008 ni AC-019; tampoco verifican íntegramente AC-001 ni los flujos de rutinas, sesiones, historial y progreso. GT-ENG-03 y AUD-01 permanecen pendientes de autorización.
+
+### Precisiones históricas para la siguiente tarea
 
 - Seleccionar el conjunto mínimo de dependencias para reproducir AUD-01; diferir herramientas no justificadas para esa tarea.
 - Tratar ESLint como cambio separado. Verificar que la comprobación de tipos cubra efectivamente los proyectos referenciados por tsconfig.
 - No modificar el esquema de IndexedDB ni código de producción durante la instalación del harness. No afirmar que AC-002, AC-008 o AC-019 están completos por pruebas sintéticas.
-- El gestor y las versiones concretas siguen pendientes de aprobación. No actualizar ambos lockfiles ni instalar automáticamente las versiones más recientes.
+- Al redactar el plan original, el gestor y las versiones estaban pendientes. GT-ENG-02 utilizó npm y las versiones registradas arriba; la elección general del gestor sigue pendiente. No actualizar ambos lockfiles ni instalar automáticamente las versiones más recientes.
 
 ---
 
