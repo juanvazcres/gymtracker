@@ -1,0 +1,407 @@
+# Backlog técnico y plan incremental de GymTracker
+
+**Fecha de consolidación:** 2026-12-09. **Estado:** plan de trabajo; las nuevas fases requieren autorización independiente.
+
+Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests reportados por el Product Owner. Consultar [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) para los hallazgos AUD y [BACKLOG.md](BACKLOG.md) para los requisitos e historias. El plan histórico se conserva íntegro abajo; sus solicitudes y comandos no constituyen autorización de ejecución actual.
+
+## Estado al 9 de diciembre de 2026
+
+| Trabajo | Estado reportado | Referencia |
+| --- | --- | --- |
+| GT-ENG-01: baseline documental | Completado | `4ea193c02ee5bc9101107467d5967bde8df9bf31`, rama `chore/agentic-development`; `main` en `a948fd7` según referencias locales |
+| Equipo de implementación | Smoke Test de solo lectura superado; perfiles nuevos sin seguimiento | Planner, TDD Guide, Developer; escritura y ejecución de pruebas aún no verificadas |
+| GT-ENG-02: infraestructura mínima de testing | Próximo trabajo; sin instalación aprobada | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 |
+| GT-ENG-03: caracterización | Pendiente | Depende de infraestructura aprobada |
+| GT-FIX-01: asociación histórica por identidad | Pendiente | AUD-01; RF-005; HU-007; AC-008 (parcial) |
+| GT-DATA-01: respaldo y recuperación | Pendiente; puerta previa si se afecta esquema existente | AUD-16; RF-006; HU-006; AC-022/AC-024 |
+| GT-FEAT-01/02: autoguardado y recuperación | Pendiente de diseño y decisiones del PO | RF-002/003/004; P-001/P-002; AC-003 a AC-006 y AC-023 |
+
+Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
+
+### Precisiones para la siguiente tarea
+
+- Seleccionar el conjunto mínimo de dependencias para reproducir AUD-01; diferir herramientas no justificadas para esa tarea.
+- Tratar ESLint como cambio separado. Verificar que la comprobación de tipos cubra efectivamente los proyectos referenciados por tsconfig.
+- No modificar el esquema de IndexedDB ni código de producción durante la instalación del harness. No afirmar que AC-002, AC-008 o AC-019 están completos por pruebas sintéticas.
+- El gestor y las versiones concretas siguen pendientes de aprobación. No actualizar ambos lockfiles ni instalar automáticamente las versiones más recientes.
+
+---
+
+# Plan incremental de ingeniería e integridad de GymTracker
+
+## 1. Resumen ejecutivo
+
+Recomiendo cinco fases independientes: consolidar el baseline documental, introducir pruebas mínimas, corregir AUD-01 mediante TDD, ensayar respaldo y recuperación y preparar el diseño del autoguardado.
+
+La primera corrección aprovechará los identificadores existentes; no necesita cambiar el esquema de IndexedDB. El autoguardado queda en preparación: su implementación exige resolver P-001/P-002, aprobar el diseño concreto y superar AC-022 si afecta el esquema existente.
+
+Se consultó la definición local agents/planner.md de ECC 2.2.3 y se aplicó su perfil de planificación en esta conversación. No se instanció un agente independiente ni se aplicaron skills adicionales. Las skills mencionadas más adelante son recomendaciones futuras.
+
+Verificado mediante lectura: AGENTS.md, los cinco documentos de revisión 2, los tres perfiles TOML, Git y el código relevante. No verificado dinámicamente: defectos, pruebas, build, lint, persistencia, recuperación ni comportamiento PWA. No se accedió a datos personales, se modificaron archivos ni se realizaron solicitudes externas.
+
+## 2. Fase 0: baseline y control de cambios
+
+### Estado encontrado
+
+| Elemento | Estado verificado |
+|---|---|
+| Rama actual | chore/agentic-development |
+| HEAD | a948fd797fcce76d37533744898c4d90b5720e70 |
+| main local | Apunta al mismo commit |
+| Seguimiento de main | origin/main, según referencias locales; sin consultar el remoto |
+| Cambios rastreados | Sin diferencias preparadas ni sin preparar |
+| Sin seguimiento | AGENTS.md, docs/ y .codex/ |
+
+Los cinco documentos se identifican como borradores de revisión 2. Sus requisitos propuestos y preguntas pendientes no equivalen a decisiones de implementación aprobadas.
+
+### Revisión de documentación y perfiles
+
+En los nueve archivos revisados no identifiqué credenciales, secretos ni rutas personales absolutas innecesarias. La inspección fue textual; no constituye una garantía exhaustiva de ausencia de secretos.
+
+Los tres perfiles:
+
+- Heredan modelo y permisos; no contienen comandos externos ni rutas ligadas al equipo.
+- Limitan expresamente su actuación a revisión estática.
+- Distinguen restricciones de comportamiento de controles efectivos del entorno.
+- Dependen del descubrimiento nativo de perfiles por Codex y de skills ECC instaladas. Esa compatibilidad debe verificarse en cada entorno; los TOML no crean por sí mismos una barrera de seguridad.
+
+### Commit propuesto
+
+Un único commit, exclusivamente con estos archivos:
+
+AGENTS.md
+docs/PRODUCT_VISION.md
+docs/REQUIREMENTS.md
+docs/BUSINESS_RULES.md
+docs/BACKLOG.md
+docs/ROADMAP.md
+.codex/agents/gymtracker_architect.toml
+.codex/agents/gymtracker_code_reviewer.toml
+.codex/agents/gymtracker_security_reviewer.toml
+
+Comandos propuestos, no ejecutados, desde la raíz y únicamente después de autorización explícita:
+
+git status --short
+git branch --show-current
+git rev-parse HEAD
+git diff
+git diff --cached
+
+git add -- AGENTS.md docs/PRODUCT_VISION.md docs/REQUIREMENTS.md docs/BUSINESS_RULES.md docs/BACKLOG.md docs/ROADMAP.md .codex/agents/gymtracker_architect.toml .codex/agents/gymtracker_code_reviewer.toml .codex/agents/gymtracker_security_reviewer.toml
+
+git diff --cached --check
+git diff --cached --name-only
+git diff --cached
+
+git commit -m "chore: establish project documentation and agent review profiles"
+
+git show --stat --oneline HEAD
+git status --short
+git rev-parse main
+
+Antes del commit, comprobar que la lista preparada coincide exactamente con los nueve archivos. Si el estado cambió, revisar las diferencias antes de continuar. Mantener la rama actual para este baseline; no cambiar main, hacer merge, push ni desplegar.
+
+Los perfiles adicionales y cualquier documento nuevo sobre implementación pertenecerán a cambios posteriores. No incluir lockfiles ni tsconfig.tsbuildinfo, que ya está rastreado.
+
+Salida: baseline revisable y aislado, trazable a HU-001, RNF-007 y AC-001.
+
+## 3. Backlog priorizado y dependencias
+
+| Orden | Trabajo | Trazabilidad | Dependencia y entrega |
+|---|---|---|---|
+| 0 | Baseline documental | HU-001, AC-001 | Aprobación específica del commit |
+| 1 | Infraestructura mínima de pruebas | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 | Baseline y autorización de dependencias |
+| 2 | Corregir asociación histórica por identidad | AUD-01; RF-005; HU-007; RNF-003; AC-008 | Infraestructura y ciclo RED/GREEN |
+| 3 | Ensayar respaldo y recuperación mínimos | AUD-16; RF-006; HU-006; AC-022/AC-024 | Infraestructura; obligatorio antes de afectar el esquema |
+| 4 | Especificar protección local | AUD-04/05/06/07; RF-002/003/004; HU-003/004/005 | P-001/P-002 y revisión técnica |
+| Posterior | Implementar protección local por incrementos | AC-003 a AC-006 y AC-023 | Plan específico aprobado y AC-022 cuando corresponda |
+
+Secuencia principal:
+
+Baseline → pruebas mínimas → RED AUD-01 → corrección → GREEN → revisión
+                    └────→ ensayo sintético AC-022
+P-001/P-002 + análisis de alternativas → propuesta concreta de autoguardado
+Propuesta aprobada + AC-022 si aplica → futura implementación
+
+La corrección de AUD-01 puede preceder al ensayo AC-022 porque no modifica el esquema. Las decisiones de recuperación no bloquean esta corrección puntual.
+
+### Contraste de los hallazgos con el código
+
+| Hallazgo | Evidencia estática y límite |
+|---|---|
+| AUD-01 | WorkoutSession filtra ejercicios sin series, inicializa desde el historial filtrado y después lee/escribe por índice de la rutina. Existe una traza concreta de asociación incorrecta. |
+| AUD-04 | Las series en curso viven en useState; la persistencia ocurre al pulsar Guardar. No hay recuperación implementada del borrador. |
+| AUD-05 | Cada activación de guardado de una sesión nueva puede generar otro ID; no existe bloqueo de operación pendiente ni identidad estable de finalización. La duplicación sigue pendiente de reproducción. |
+| AUD-06 | El guardado espera saveWorkoutLog, pero no captura el rechazo ni presenta recuperación del error. No se simularon fallos. |
+| AUD-07 | Las rutinas se guardan como un arreglo completo bajo una única clave; no hay control de revisión entre pestañas. Los logs con el mismo ID también pueden sobrescribirse. |
+| AUD-12 | No se encontró runner, pruebas automatizadas ni script test. El script lint referencia ESLint sin dependencia/configuración encontrada. |
+| AUD-16 | Es una puerta de protección exigida por los documentos, no un incidente reproducido. No se encontró respaldo/restauración implementado. |
+
+## 4. Fase 1: estrategia mínima de testing
+
+### Selección propuesta
+
+| Herramienta | Decisión y justificación |
+|---|---|
+| Vitest | Incorporar como runner para lógica, componentes y persistencia; adecuado al entorno Vite/TypeScript. |
+| React Testing Library | Incorporar para comprobar asociación visible y edición por interacción, sin depender del estado interno de React. |
+| jsdom | Incorporar como entorno DOM de las pruebas de componentes. |
+| @testing-library/user-event | Incorporar para las interacciones de edición, adición y guardado. |
+| fake-indexeddb | Incorporar para integración con el esquema real sin abrir almacenamiento personal. |
+| Playwright | Diferir del primer ciclo TDD. Incorporar después, con aprobación propia, para recarga, varias pestañas, navegador real y PWA offline. |
+| ESLint | Reparar el control existente en un cambio acotado, sin reformatear ni corregir toda la aplicación. |
+| TypeScript | Reutilizar TypeScript 5.7.3 y strict; añadir comprobación explícita de tipos de aplicación y pruebas. |
+
+Dependencias de desarrollo sujetas a autorización:
+
+- Pruebas: vitest, jsdom, @testing-library/react, @testing-library/dom, @testing-library/user-event, fake-indexeddb.
+- Lint: eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals.
+- Posteriormente: @playwright/test y sus navegadores.
+
+No incorporar cobertura, snapshots masivos ni dependencias de aserciones adicionales inicialmente.
+
+### Compatibilidad pendiente
+
+Antes de instalar:
+
+- Comprobar Node y gestor de paquetes disponibles.
+- Elegir versiones compatibles con Vite 6, React 19, TypeScript 5.7 y el Node del proyecto.
+- Revisar engines, dependencias pares y resolución del lockfile mediante acceso externo autorizado.
+- Resolver cuál será el gestor oficial: existen package-lock.json y pnpm-lock.yaml rastreados. No actualizar ambos ni eliminar uno incidentalmente.
+- Verificar soporte de las APIs utilizadas por componentes/Radix en jsdom; añadir únicamente adaptaciones necesarias.
+
+Las versiones exactas y el comando de instalación deben presentarse para aprobación tras esa comprobación. No se propone instalar automáticamente las versiones más recientes.
+
+### Estructura y scripts
+
+Estructura propuesta:
+
+tests/setup/
+tests/fixtures/
+tests/components/
+tests/integration/
+tests/backup/
+tests/e2e/           # incremento posterior
+
+Usar una configuración Vitest independiente, con alias @ y plugin React, sin registrar PWA ni importar toda la configuración productiva de Vite.
+
+| Script | Comportamiento propuesto |
+|---|---|
+| test | vitest run |
+| test:watch | vitest |
+| typecheck | tsc --noEmit |
+| typecheck:tests | tsc -p tsconfig.test.json --noEmit |
+| lint | Mantener eslint ., con configuración compatible |
+| build | Mantener tsc -b && vite build |
+| test:e2e | playwright test, cuando se apruebe |
+
+Excluir artefactos generados de lint y revisar los cambios de tsconfig.tsbuildinfo tras futuros builds para evitar incluirlos accidentalmente.
+
+### Aislamiento y tipos de prueba
+
+- Fixtures nuevas, inequívocamente sintéticas; no extraerlas del navegador ni de entrenamientos personales.
+- Nueva fábrica IndexedDB en memoria por prueba de integración. Cerrar conexiones y restaurar mocks al terminar.
+- Probar el store bajo entorno con window: su ruta sin navegador devuelve valores alternativos y podría producir falsos positivos.
+- Para E2E, contextos efímeros, origen local de pruebas y almacenamiento vacío. Nunca usar el perfil habitual del usuario.
+
+Caracterización: documentar comportamientos vigentes que se conservarán: creación manual, filtrado de ejercicios sin series, reutilización del ID al editar y lectura posterior del registro.
+
+Regresión: expresar el comportamiento correcto que el defecto impide. La prueba A/B debe fallar antes del arreglo; no convertir la asociación equivocada en una expectativa válida.
+
+Las pruebas iniciales no permiten declarar AC-002/AC-019 completos. La recarga real, apertura offline, instalación y actualización PWA requieren verificación posterior en navegador.
+
+## 5. Fase 2: TDD específico para AUD-01
+
+### Traza y alcance
+
+En WorkoutSession:
+
+1. initialLog.exercises contiene solamente ejercicios guardados con series.
+2. La interfaz recorre day.exercises.
+3. loggedSets={exercises[index]?.sets || []} toma resultados de otra posición.
+4. updateExerciseSets(index, sets) modifica esa misma posición equivocada.
+
+App.handleEditLog proporciona la rutina actual cuando existe, aunque su orden o contenido difiera del historial.
+
+Archivo candidato de producción: src/components/workout-session.tsx. App, los tipos, el logger y el store son dependencias que deben cubrirse o inspeccionarse; no requieren modificación por defecto.
+
+### RED
+
+Fixture: rutina con A y B, IDs diferentes; registro histórico con solo B, una serie sintética y objetivos que permitan agregar otra.
+
+Antes de modificar producción:
+
+1. Renderizar la edición del registro.
+2. Comprobar que A no presenta series y B conserva exactamente la suya.
+3. Verificar que la prueba falla por asociación incorrecta, no por configuración o selectores.
+4. Registrar el fallo y su causa.
+
+Añadir regresiones diferenciadas:
+
+| Escenario | Resultado exigido |
+|---|---|
+| Guardar sin cambios | Registro estructuralmente equivalente; mismo ID, fecha, contexto histórico y resultados |
+| Editar una serie de B | Solo cambia el campo editado de esa serie de B |
+| Añadir una serie a B | B conserva sus series anteriores y recibe la nueva; A sigue vacío |
+| Añadir una serie a A | Se crea una entrada para A con su ID; B permanece intacto |
+| Reordenar A/B | Los resultados siguen asociados por ID |
+| Renombrar la rutina | Guardar intacto no reemplaza metadatos históricos |
+| Ejercicio histórico ausente de la rutina actual | Su entrada se conserva al guardar sin cambios |
+| Rutina eliminada | El contexto mínimo reconstruido permite conservar el registro |
+
+Comprobar explícitamente id, date, dayId, dayNumber, dayName, exerciseId, exerciseName y todos los campos de las series. Incluir cero, RIR cero, unidad lbs y campos opcionales ausentes. No normalizar valores desconocidos a cero.
+
+### Implementación mínima candidata
+
+- Leer las series mediante exerciseId === exercise.id.
+- Actualizar con una función de estado por ID; sustituir únicamente sets en la entrada encontrada.
+- Si se agrega una serie a un ejercicio todavía ausente del registro, añadir su entrada con el ID y nombre disponibles.
+- Conservar entradas históricas no presentes en la rutina actual.
+- Al editar, partir del registro original y reemplazar solo los ejercicios modificados; no reconstruir sus metadatos usando la rutina actual.
+- Mantener la creación de sesiones nuevas y el filtrado actual de ejercicios sin series.
+
+No reconstruir toda la edición histórica, introducir snapshots, cambiar el progreso ni reparar registros posiblemente dañados. Tampoco decidir equivalencia por nombre, equipo o modalidad: eso corresponde a P-004. La ampliación del alcance de correcciones y su versionado corresponde a P-003.
+
+### GREEN y REFACTOR
+
+GREEN: las regresiones pasan, la caracterización aprobada se conserva y una integración con fake-indexeddb guarda y vuelve a leer el mismo registro sin cambios ajenos.
+
+REFACTOR: eliminar duplicación local solo si mejora claridad y mantiene las pruebas verdes. No extraer un repositorio genérico ni ampliar la arquitectura.
+
+Esquema: mantener gym-db versión 1, ambos stores y los tipos persistidos. No hay migración prevista.
+
+Esto entrega una parte acotada de RF-005/HU-007/AC-008; no permite declarar resuelto todo AC-008.
+
+## 6. Fase 3: respaldo mínimo y recuperación AC-022
+
+El esquema actual contiene:
+
+- workout-days: clave externa days, cuyo valor es el arreglo de rutinas.
+- workout-logs: registros con keyPath: 'id'.
+
+### Procedimiento sintético propuesto
+
+1. Crear una fuente aislada versión 1 con rutinas y logs sintéticos: sesiones parciales, varios ejercicios, unidades distintas, valores cero, campos ausentes y referencias a planificación eliminada.
+2. Leer ambos stores en una única transacción de lectura para obtener una copia coherente.
+3. Generar un respaldo independiente con versión de formato, versión de esquema, claves y valores. Preservar ausencia de campos y valores opcionales; no confiar en una conversión JSON que pierda información sin comprobarlo.
+4. Validar el archivo antes de restaurar. Rechazar formato incompatible, claves duplicadas o contenido inválido antes de escribir.
+5. Conservar la copia original y su huella de integridad. Trabajar únicamente con una copia derivada.
+6. Restaurar en otro destino vacío y aislado, con esquema versión 1. Escribir ambos stores en una transacción y esperar su confirmación.
+7. Cerrar, reabrir y comparar la fuente sintética con el destino.
+8. Ante fallo, abandonar el destino fallido y repetir en otro vacío desde la copia intacta.
+
+### Comprobaciones
+
+- Igualdad de valores, claves, tipos, orden de arreglos y presencia/ausencia de campos.
+- Conservación de todos los IDs y relaciones dayId/exerciseId.
+- Mismos conteos y ninguna sesión adicional.
+- Referencias históricas ya huérfanas conservadas, sin inventar planificación.
+- Fuente y respaldo original sin modificaciones.
+- Restauración rechazada en destino no vacío: no resolver combinación/reemplazo de P-010.
+
+Para cubrir el fallo de evolución exigido por AC-022, planificar un ensayo posterior de interrupción de una migración simulada exclusivamente sobre una copia desechable y recuperación en otro destino vacío. No ejecutar esa simulación en esta tarea.
+
+Distinción esencial: un ensayo sintético valida el procedimiento; no respalda datos personales. Una futura migración real necesitará autorización específica para acceder a esos datos, respaldo efectivo independiente del estado real, comprobación de recuperabilidad y plan de retorno antes de ejecutarse.
+
+No implementar aún la interfaz general de exportación/restauración de AC-007.
+
+## 7. Fase 4: preparación del autoguardado
+
+### Alternativas que deben compararse
+
+| Alternativa incremental | Ventaja | Coste o límite |
+|---|---|---|
+| Borradores en un store adicional de la misma base | Posibilidad de finalizar con una transacción que abarque borrador e historial | Exige evolución del esquema y puerta AC-022 |
+| Borradores en una base IndexedDB separada | Aísla el nuevo almacenamiento del esquema histórico | Finalización entre bases sin transacción común; recuperación más compleja |
+| Sobre versionado en un almacén existente | Puede reducir cambios físicos de esquema | Mezcla conceptos y obliga a adaptar lectores; también puede afectar compatibilidad |
+
+No seleccionar todavía una alternativa. Comparar complejidad, atomicidad, recuperación, compatibilidad y comportamiento entre pestañas antes de recomendar un diseño.
+
+### Contrato de comportamiento que debe preparar el diseño
+
+| Requisito | Comportamiento y prueba futura |
+|---|---|
+| RF-002, RNF-002 | Cada cambio provoca un intento de persistencia; mostrar pendiente, confirmado o error por versión |
+| RF-003, RNF-003 | Recuperar exactamente la última versión confirmada tras reabrir |
+| RF-004 | Finalización repetible sin crear otra sesión ni perder la única copia confirmada |
+| RNF-005 | Error visible, estado recuperable en memoria y reintento sin duplicar efectos |
+
+El diseño deberá prever:
+
+- Identidad estable de la operación/sesión, sin generar un nuevo ID en cada reintento.
+- Revisiones que impidan que una escritura antigua sustituya una más reciente confirmada.
+- Fallos de cuota, aborto, cierre y respuestas retrasadas; éxito solo después de confirmación transaccional.
+- Finalización atómica cuando sea posible o protocolo recuperable cuando no lo sea.
+- Dos pestañas: detectar escritura obsoleta y conservar cambios recuperables; no aceptar sobrescritura silenciosa. La conciliación definitiva requerirá una política explícita.
+- Ninguna dependencia obligatoria de red y ninguna garantía de recuperar cambios nunca confirmados.
+
+Trazabilidad: AUD-04/05/06/07, HU-003/004/005, AC-003/004/005/006/023.
+
+### Decisiones del PO antes de implementar
+
+- P-001: una o varias sesiones pendientes; comportamiento de selección, recuperación y descarte.
+- P-002: qué constituye finalizar; admisión de sesiones vacías o parciales.
+
+Estas preguntas permanecen abiertas. No bloquean elaborar este plan ni corregir AUD-01, pero sí completar la especificación de recuperación y finalización.
+
+## 8. Equipo de implementación y coordinación
+
+Perfiles nativos propuestos, sin crear TOML ni asumir que ya estén registrados:
+
+| Perfil | Responsabilidad y entrega | Skills ECC recomendadas | Permisos y límites |
+|---|---|---|---|
+| gymtracker_planner | Plan, dependencias, trazabilidad, decisiones y criterios; entrega revisable sin cerrar preguntas del PO | change-impact, intent-driven-development | Lectura local; sin mutaciones, ejecución ni delegación autónoma |
+| gymtracker_tdd_guide | Diseñar y escribir pruebas autorizadas; demostrar RED y entregar escenarios a desarrollo | tdd-workflow, react-testing | Escritura solo en pruebas asignadas; ejecución aislada autorizada; sin modificar producción |
+| gymtracker_developer | Implementación mínima, GREEN, refactor acotado y reporte del diff | react-patterns, typescript-patterns, error-handling | Escritura solo en archivos asignados; sin decisiones de producto, migraciones ni cambios de dependencias implícitos |
+
+Antes de redactarlos: inspeccionar las definiciones locales correspondientes de ECC y leer los SKILL.md que realmente se vayan a utilizar. Los permisos efectivos deberán venir del entorno; las instrucciones del perfil no los sustituyen.
+
+Los tres revisores existentes mantienen su carácter estático. No deben ejecutar pruebas ni actuar como desarrolladores.
+
+### Paralelismo y propiedad
+
+- Tras estabilizar el harness, pueden avanzar en paralelo las pruebas AUD-01 y el procedimiento sintético de respaldo, con archivos exclusivos.
+- La preparación de alternativas de autoguardado puede hacerse en paralelo como análisis de lectura.
+- Un único responsable modifica configuración, scripts y lockfile.
+- Secuencia obligatoria para AUD-01: pruebas → RED demostrado → cambio productivo → GREEN → revisión.
+- Durante la corrección, el guía entrega las pruebas y cede su escritura; el desarrollador es el único escritor del componente.
+- Revisiones de arquitectura, calidad y seguridad pueden ejecutarse en paralelo sobre un diff estable, sin escritores concurrentes.
+- El Tech Lead integra evidencias y solicita las aprobaciones; ningún subagente autoriza integración.
+
+## 9. Aprobaciones humanas, Definition of Done y riesgos
+
+### Puertas de aprobación
+
+1. Fase 0: aprobar los nueve archivos y autorizar expresamente el commit.
+2. Fase 1: aprobar gestor, versiones concretas, instalaciones, acceso externo necesario y ejecución de controles.
+3. Fase 2: aprobar alcance TDD y modificación puntual de AUD-01.
+4. Fase 3: aprobar implementación y ejecución del ensayo sintético; cualquier acceso personal o migración requerirá otra autorización.
+5. Fase 4: aprobar únicamente la preparación del diseño. La implementación futura requerirá resolver P-001/P-002 y aprobar la propuesta concreta.
+6. Crear perfiles, instanciar agentes, commit, push, merge y despliegue conservan sus autorizaciones independientes.
+
+Se proponen ramas dedicadas para infraestructura, AUD-01 y respaldo, partiendo del baseline aprobado. main permanecerá intacta hasta una integración expresamente autorizada.
+
+### Definition of Done por incremento
+
+- Alcance y criterios aprobados, con trazabilidad AUD/RF/RNF/HU/AC.
+- Diff pequeño, revisado y sin cambios ajenos ni datos personales.
+- AUD-01 con evidencia RED previa y GREEN posterior; IDs y campos ajenos preservados.
+- Pruebas pertinentes, tipos, lint y build ejecutados cuando se autoricen; resultados reales registrados.
+- Controles preexistentes fallidos documentados y tratados explícitamente, sin presentarlos como superados.
+- AC-022 con recuperación sintética comprobada y copia original intacta antes de afectar el esquema.
+- Documentación actualizada cuando corresponda, distinguiendo capacidades entregadas de pendientes.
+- Regresión de navegador/PWA reportada por separado; no declarar AC-002/AC-019 completos con pruebas en memoria.
+- Ningún commit, merge o despliegue sin su autorización.
+
+### Riesgos y verificaciones pendientes
+
+- Ningún hallazgo se reprodujo dinámicamente; siguen pendientes su frecuencia e impacto real.
+- fake-indexeddb no demuestra comportamiento real ante cuota, durabilidad, concurrencia ni service workers.
+- El esquema histórico no conserva toda la planificación; no permite reconstruir contexto inexistente.
+- AUD-01 no reparará automáticamente registros que ya pudieran estar alterados.
+- Las pruebas con nombres repetidos y rutinas reordenadas deben confirmar que no se introduce asociación por nombre.
+- Compatibilidad de herramientas, gestor oficial y versiones exactas siguen pendientes de comprobación.
+- P-003/P-004 siguen condicionando una evolución histórica más amplia; P-011/P-012 condicionan soporte y rendimiento.
+- Express, MongoDB, cuentas, sincronización, hooks y nuevas dependencias remotas quedan fuera de estos incrementos.
+
+Aprobación solicitada: autorizar la fase 0 con el alcance y los comandos indicados. Las fases restantes se someterán a aprobación independiente antes de ejecutarse, conforme a AGENTS.md.
