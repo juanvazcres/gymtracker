@@ -1,4 +1,4 @@
-import type { Exercise, WorkoutLog } from '@/lib/gym-types'
+import type { Exercise, WorkoutDay, WorkoutLog } from '@/lib/gym-types'
 
 export function createSyntheticExercise(): Exercise {
   return {
@@ -6,6 +6,26 @@ export function createSyntheticExercise(): Exercise {
     name: 'Ejercicio sintético',
     sets: 3,
     reps: '8-10',
+  }
+}
+
+export function createSyntheticWorkoutDay(): WorkoutDay {
+  return {
+    id: 'synthetic-workout-day',
+    dayNumber: 1,
+    name: 'Rutina sintética',
+    muscleGroups: 'Grupo sintético',
+    warmup: [{ description: 'Calentamiento sintético' }],
+    exercises: [
+      createSyntheticExercise(),
+      {
+        id: 'synthetic-exercise-timed',
+        name: 'Ejercicio sintético por tiempo',
+        sets: 3,
+        reps: '40s',
+        isTimeBased: true,
+      },
+    ],
   }
 }
 

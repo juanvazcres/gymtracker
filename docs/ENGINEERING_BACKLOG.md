@@ -4,19 +4,64 @@
 
 Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests reportados por el Product Owner. Consultar [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) para los hallazgos AUD y [BACKLOG.md](BACKLOG.md) para los requisitos e historias. El plan histórico se conserva íntegro abajo; sus solicitudes y comandos no constituyen autorización de ejecución actual.
 
-## Estado al 9 de diciembre de 2026
+## Estado al 10 de diciembre de 2026
 
 | Trabajo | Estado reportado | Referencia |
 | --- | --- | --- |
 | GT-ENG-01: baseline documental | Completado | `4ea193c02ee5bc9101107467d5967bde8df9bf31`, rama `chore/agentic-development`; `main` en `a948fd7` según referencias locales |
-| Equipo de implementación | Smoke Test de solo lectura superado; perfiles nuevos sin seguimiento | Planner, TDD Guide, Developer; escritura y ejecución de pruebas aún no verificadas |
+| Equipo de implementación | Smoke Test de solo lectura superado; escritura y ejecución del TDD Guide verificadas en GT-ENG-03 | Planner y Developer conservan únicamente la verificación previa de solo lectura |
 | GT-ENG-02: infraestructura mínima de testing | Completado en el alcance autorizado; verificaciones y límites abajo | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 parcial |
-| GT-ENG-03: caracterización | Pendiente | Depende de infraestructura aprobada |
+| GT-ENG-03: caracterización | Completado en el alcance autorizado; resultados aceptados por el PO | CHAR-01 a CHAR-07 y dos smoke tests; evidencia y límites abajo |
 | GT-FIX-01: asociación histórica por identidad | Pendiente | AUD-01; RF-005; HU-007; AC-008 (parcial) |
 | GT-DATA-01: respaldo y recuperación | Pendiente; puerta previa si se afecta esquema existente | AUD-16; RF-006; HU-006; AC-022/AC-024 |
 | GT-FEAT-01/02: autoguardado y recuperación | Pendiente de diseño y decisiones del PO | RF-002/003/004; P-001/P-002; AC-003 a AC-006 y AC-023 |
 
 Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
+
+### Resultado de GT-ENG-03 — 2026-12-10
+
+Rama: `test/gt-eng-03-characterization`. Baseline verificado: `737683dd20b679cc151ec891fd19b58b4fc1ea0a`, con árbol limpio antes de crear la rama. El PO autorizó la escritura y ejecución de las pruebas, aceptó los resultados de CHAR-01 a CHAR-07 y las dos smoke tests, y autorizó este cierre documental y un único commit local condicionado a controles satisfactorios. Mensaje autorizado: `test: characterize workout sessions and persistence behavior`. El alcance del commit se limita a `tests/fixtures/workouts.ts`, `tests/integration/gym-store.test.ts`, `tests/components/workout-session.characterization.test.tsx` y este documento. No autoriza push, merge, despliegue ni GT-FIX-01.
+
+Se instanció realmente el subagente nativo `gymtracker_tdd_guide`, tarea `/root/characterization_tests`, bajo coordinación de `/root`. El agente inspeccionó los contratos productivos, escribió y ejecutó las siete pruebas nuevas y conservó las dos smoke tests sin modificarlas. El orquestador revisó los tres archivos, solicitó precondiciones estrictas para demostrar la existencia de los registros antes de actualizar en CHAR-06/07 y revisó el resultado. En el cierre volvió a inspeccionar las expectativas, el aislamiento, las operaciones asíncronas y los contratos reales; no identificó bloqueadores.
+
+| Escenario | Garantía verificada | Archivo y línea | Resultado |
+| --- | --- | --- | --- |
+| CHAR-01 | Crear una sesión mediante el logger real y leerla desde el store después de desmontar el componente | [workout-session.characterization.test.tsx:24](../tests/components/workout-session.characterization.test.tsx#L24) | PASS |
+| CHAR-02 | Una sesión nueva con rutina A/B persiste únicamente B cuando A no tiene series | [workout-session.characterization.test.tsx:71](../tests/components/workout-session.characterization.test.tsx#L71) | PASS |
+| CHAR-03 | Guardar intacto un historial completo conserva el registro completo | [workout-session.characterization.test.tsx:112](../tests/components/workout-session.characterization.test.tsx#L112) | PASS |
+| CHAR-04 | Guardar intacto un historial parcial B conserva el registro completo | [workout-session.characterization.test.tsx:137](../tests/components/workout-session.characterization.test.tsx#L137) | PASS |
+| CHAR-05 | Conservar IDs, fecha, contexto, kg/lbs, duración, ceros y campos opcionales ausentes o `undefined` | [gym-store.test.ts:6](../tests/integration/gym-store.test.ts#L6) | PASS |
+| CHAR-06 | Actualizar un registro existente por su mismo ID sin duplicarlo | [gym-store.test.ts:16](../tests/integration/gym-store.test.ts#L16) | PASS |
+| CHAR-07 | Actualizar el registro central de tres registros existentes conserva íntegros los otros dos | [gym-store.test.ts:30](../tests/integration/gym-store.test.ts#L30) | PASS |
+
+Se amplió exclusivamente la fixture con `createSyntheticWorkoutDay`, una rutina sintética A/B coherente con los IDs del log existente. `WorkoutSession`, `ExerciseLogger` y las operaciones del store son reales, sin sustituirlos por mocks. Las expectativas se construyen antes de operar: literales independientes para sesiones nuevas y `structuredClone` antes de guardar para históricos y actualizaciones. Las lecturas finales comparan el arreglo completo con `toStrictEqual`. El ID generado de una sesión nueva se comprueba como cadena con contenido no blanco, sin fijar su algoritmo; los IDs históricos y los restantes campos se comparan exactamente.
+
+Se esperan las interacciones con `userEvent`, las escrituras directas y la confirmación `onSaved` antes de leer la persistencia. Se reutiliza el harness de GT-ENG-02: jsdom con `window`, una fábrica `fake-indexeddb` nueva por prueba, cierre de conexiones y restauración de mocks/globals al terminar. Las pruebas de componente fijan únicamente `Date` y la restauran localmente; los temporizadores de interacción y almacenamiento siguen siendo reales. No se abren perfiles del navegador ni bases personales, ni se registran service workers.
+
+#### Ejecución y controles de cierre
+
+La primera ejecución del agente obtuvo código 0 en ambos typechecks, `npm test` (3 archivos y 9 pruebas aprobados; 1,22 s) y `git diff --check`. Después de añadir las precondiciones de CHAR-06/07 repitió `typecheck:tests`, las 9 pruebas (1,07 s) y whitespace: código 0. No hubo fallos funcionales ni de infraestructura; no se inventó un RED para esta caracterización.
+
+El orquestador repitió los controles sobre las pruebas finales, con Node 22.13.0, npm 10.9.2 y las dependencias existentes:
+
+| Comando | Resultado real del cierre |
+| --- | --- |
+| `npm run typecheck` | Código 0; sin diagnósticos |
+| `npm run typecheck:tests` | Código 0; sin diagnósticos |
+| `npm test` | Código 0; Vitest 5.1.2; 3/3 archivos y 9/9 pruebas aprobados, sin omisiones; 1,24 s |
+| `git diff --check` | Código 0; sin diagnósticos, también tras la actualización documental |
+
+El control de whitespace se repite tras esta actualización y sobre el diff preparado, que incluye los archivos nuevos. Antes del commit se comprueban rama, baseline, lista exacta de cuatro rutas y diff preparado completo. Inspección de hooks: `core.hooksPath` sin configurar y `.git/hooks` contiene solo ejemplos `.sample`, sin hooks activos. No se habilitan ni modifican hooks. El identificador del commit y el estado final de Git se reportan en la conversación después de crearlo, evitando una referencia circular en el propio documento.
+
+Skills utilizadas: `ecc:tdd-workflow` por el orquestador y el agente, `ecc:react-testing` por el agente, y `ecc:verification-loop` por el orquestador durante este cierre. Se adaptaron al alcance autorizado, sin cambios productivos, cobertura obligatoria ni commits automáticos. No se instanciaron nuevos agentes para el cierre documental.
+
+#### Límites y trabajo pendiente
+
+- CHAR-04 protege el guardado sin modificaciones; no acredita asociación visual ni edición correcta de B. AUD-01 permanece pendiente y no se convierte su comportamiento defectuoso en una expectativa válida. GT-FIX-01 no se inició.
+- CHAR-03/04 usan metadatos de rutina coincidentes con el historial. No verifican rutina renombrada, reordenada o eliminada, ni preservación de contexto histórico divergente de AUD-02.
+- Persistencia verificada en IndexedDB simulada, incluida lectura tras desmontar React en CHAR-01; no equivale a recarga/cierre real del navegador. No se probaron E2E, apertura offline, instalación/actualización PWA, móvil, accesibilidad integral, concurrencia, errores de almacenamiento ni doble guardado.
+- No se ejecutaron build, lint, cobertura, instalaciones, migraciones ni solicitudes externas; no se accedió a datos personales. Producción, configuración, dependencias, lockfiles, perfiles de agentes y esquema IndexedDB permanecen sin cambios.
+- Se amplía la protección automatizada relacionada con AUD-12 y RF-005/HU-007/AC-008, sin declarar completos AC-001, AC-002, AC-008 ni AC-019. Las evidencias de GT-ENG-02 y el plan histórico siguientes conservan su fecha y alcance originales; sus pendientes de GT-ENG-03 quedan actualizados por esta sección.
 
 ### Resultado de GT-ENG-02 — 2026-12-09
 
