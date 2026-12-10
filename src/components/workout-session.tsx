@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { WorkoutDay, WorkoutLog, LoggedExercise, LoggedSet } from '@/lib/gym-types'
+import { Exercise, WorkoutDay, WorkoutLog, LoggedExercise, LoggedSet } from '@/lib/gym-types'
 import { saveWorkoutLog, generateId } from '@/lib/gym-store'
 import { Button } from '@/components/ui/button'
 import { ExerciseLogger } from './exercise-logger'
@@ -12,6 +12,10 @@ interface WorkoutSessionProps {
   onSaved: () => void
 }
 
+function hasDuplicateIds(ids: readonly string[]): boolean {
+  return new Set(ids).size !== ids.length
+}
+
 export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSessionProps) {
   const [exercises, setExercises] = useState<LoggedExercise[]>(
     initialLog?.exercises || day.exercises.map(ex => ({
@@ -21,21 +25,49 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
     }))
   )
 
-  const updateExerciseSets = (exerciseIndex: number, sets: LoggedSet[]) => {
-    const newExercises = [...exercises]
-    newExercises[exerciseIndex] = { ...newExercises[exerciseIndex], sets }
-    setExercises(newExercises)
+  const hasAmbiguousExerciseIds =
+    hasDuplicateIds(day.exercises.map(exercise => exercise.id)) ||
+    hasDuplicateIds((initialLog?.exercises || []).map(exercise => exercise.exerciseId)) ||
+    hasDuplicateIds(exercises.map(exercise => exercise.exerciseId))
+
+  const updateExerciseSets = (exercise: Exercise, sets: LoggedSet[]) => {
+    if (hasAmbiguousExerciseIds) return
+
+    setExercises(currentExercises => {
+      if (hasDuplicateIds(currentExercises.map(ex => ex.exerciseId))) return currentExercises
+
+      const existingExercise = currentExercises.find(ex => ex.exerciseId === exercise.id)
+
+      if (existingExercise) {
+        return currentExercises.map(ex =>
+          ex.exerciseId === exercise.id ? { ...ex, sets } : ex
+        )
+      }
+
+      return [...currentExercises, {
+        exerciseId: exercise.id,
+        exerciseName: exercise.name,
+        sets
+      }]
+    })
   }
 
   const handleSave = async () => {
-    const log: WorkoutLog = {
-      id: initialLog?.id || generateId(),
-      date: initialLog?.date || new Date().toISOString(),
-      dayId: day.id,
-      dayNumber: day.dayNumber,
-      dayName: day.name,
-      exercises: exercises.filter(ex => ex.sets.length > 0)
-    }
+    if (hasAmbiguousExerciseIds) return
+
+    const loggedExercises = exercises.filter(ex =>
+      ex.sets.length > 0 || !day.exercises.some(exercise => exercise.id === ex.exerciseId)
+    )
+    const log: WorkoutLog = initialLog
+      ? { ...initialLog, exercises: loggedExercises }
+      : {
+        id: generateId(),
+        date: new Date().toISOString(),
+        dayId: day.id,
+        dayNumber: day.dayNumber,
+        dayName: day.name,
+        exercises: loggedExercises
+      }
     
     await saveWorkoutLog(log)
     onSaved()
@@ -57,7 +89,7 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
             <p className="text-sm text-muted-foreground">{day.name}</p>
           </div>
         </div>
-        <Button onClick={handleSave} className="gap-2">
+        <Button onClick={handleSave} disabled={hasAmbiguousExerciseIds} className="gap-2">
           <Save className="h-4 w-4" />
           Guardar
         </Button>
@@ -94,17 +126,24 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
       </div>
 
       {/* Exercise Loggers */}
-      <div className="space-y-4">
-        {day.exercises.map((exercise, index) => (
-          <ExerciseLogger
-            key={exercise.id}
-            exercise={exercise}
-            exerciseNumber={index + 1}
-            loggedSets={exercises[index]?.sets || []}
-            onUpdateSets={(sets) => updateExerciseSets(index, sets)}
-          />
-        ))}
-      </div>
+      {hasAmbiguousExerciseIds ? (
+        <div role="alert" className="p-4 rounded-lg border border-destructive/30 text-destructive">
+          No se puede editar ni guardar esta sesión porque hay ejercicios con identificadores duplicados.
+          Los datos guardados se conservan sin cambios.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {day.exercises.map((exercise, index) => (
+            <ExerciseLogger
+              key={exercise.id}
+              exercise={exercise}
+              exerciseNumber={index + 1}
+              loggedSets={exercises.find(ex => ex.exerciseId === exercise.id)?.sets || []}
+              onUpdateSets={(sets) => updateExerciseSets(exercise, sets)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

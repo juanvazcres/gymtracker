@@ -12,11 +12,83 @@ Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests rep
 | Equipo de implementación | Smoke Test de solo lectura superado; escritura y ejecución del TDD Guide verificadas en GT-ENG-03 | Planner y Developer conservan únicamente la verificación previa de solo lectura |
 | GT-ENG-02: infraestructura mínima de testing | Completado en el alcance autorizado; verificaciones y límites abajo | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 parcial |
 | GT-ENG-03: caracterización | Completado en el alcance autorizado; resultados aceptados por el PO | CHAR-01 a CHAR-07 y dos smoke tests; evidencia y límites abajo |
-| GT-FIX-01: asociación histórica por identidad | Pendiente | AUD-01; RF-005; HU-007; AC-008 (parcial) |
+| GT-FIX-01: asociación histórica por identidad | Completado en el alcance autorizado y probado; controles y contraste de huellas satisfactorios | AUD-01 resuelto en el alcance probado; RF-005; HU-007; AC-008 (parcial) |
 | GT-DATA-01: respaldo y recuperación | Pendiente; puerta previa si se afecta esquema existente | AUD-16; RF-006; HU-006; AC-022/AC-024 |
 | GT-FEAT-01/02: autoguardado y recuperación | Pendiente de diseño y decisiones del PO | RF-002/003/004; P-001/P-002; AC-003 a AC-006 y AC-023 |
 
 Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
+
+### Resultado de GT-FIX-01 — 2026-12-10
+
+Rama verificada: `fix/gt-fix-01-historical-exercise-identity`. Baseline y HEAD al comenzar el cierre: `3c33227a935a478e4ecf723000550fd6475fcd59`. El PO aceptó los dos ciclos RED/GREEN y la revisión multiagente de seguimiento favorable, incluidas las 22 pruebas tras la protección defensiva. Autorizó comprobar los resultados, ejecutar el build exclusivamente en una copia temporal aislada, actualizar solo este documento y crear un único commit local condicionado a todos los controles y a la ausencia de bloqueadores. No se instanciaron agentes durante este cierre.
+
+#### Resultado funcional y evidencia anterior aceptada
+
+| Ciclo | Evidencia aceptada por el PO | Alcance |
+| --- | --- | --- |
+| RED original | 6 FAIL y 9 PASS | Regresiones de asociación histórica por posición |
+| GREEN original | 15 PASS | Asociación y actualización por identidad, con caracterización conservada |
+| Hallazgo de seguimiento | Sobrescritura colectiva ante IDs duplicados | Una actualización por ID podía sustituir los resultados de varias entradas ambiguas |
+| Segundo RED | 2 FAIL y 20 PASS | Duplicados en el historial y en la planificación; edición/guardado sin protección |
+| Segundo GREEN | 22 PASS | Protección defensiva que explica la ambigüedad y bloquea edición y guardado |
+| Revisión multiagente de seguimiento | Favorable; aceptada por el PO | Evidencia previa aportada; no se repitió ni se instanciaron nuevos revisores |
+
+Estos RED/GREEN anteriores se registran como evidencia aceptada por el PO; no se volvieron a ejecutar versiones anteriores ni se modificaron pruebas para reproducirlos en este cierre.
+
+El incremento productivo se limita a `src/components/workout-session.tsx`: lee y actualiza series por `exerciseId`, añade una entrada con identidad al registrar un ejercicio ausente, conserva los metadatos originales al editar y mantiene entradas históricas sin correspondencia actual, incluso vacías. Los ejercicios presentes sin series mantienen el filtrado existente. Ante IDs duplicados en planificación, historial o estado, presenta una alerta en español y bloquea edición y persistencia; no repara ni fusiona los registros ambiguos.
+
+Los seis casos REG-01 a REG-06 verifican presentación de B en historial parcial A/B, edición dirigida, adición bajo B y A, reordenamiento y lectura/remontaje tras guardar. Los siete casos REG-07 a REG-13 verifican duplicados, nombres y número del día históricos, entradas ausentes con y sin series, retirada de la última serie, contexto mínimo de rutina eliminada y homónimos con IDs distintos. Se conservan las siete caracterizaciones y los dos smoke tests. Las comparaciones estrictas protegen IDs, fecha, contexto y campos de las series, incluidas unidades, ceros, ausencias y `undefined`, dentro de los casos ejecutados. REG-12 construye el contexto equivalente al del llamador; no ejecuta el flujo completo de App.
+
+AUD-01 queda resuelto **dentro de este alcance probado**, con persistencia simulada y remontaje de React. No se declara completa toda AC-008, ni resueltas P-003/P-004, ni reparados datos históricos previamente dañados. El esquema IndexedDB v1, los tipos persistidos, App, logger y store permanecen intactos.
+
+#### Alcance exacto y huellas
+
+Al comenzar, Git mostraba únicamente el componente modificado y dos archivos de pruebas nuevos. Los seis archivos anteriores bajo `tests/` coinciden byte por byte con el baseline. Se registraron las huellas SHA-256 de los ocho archivos antes de los controles y se comprobó que no cambiaron durante las ejecuciones:
+
+| Archivo bajo `tests/` | SHA-256 | Contraste disponible |
+| --- | --- | --- |
+| `components/workout-session.aud-01.test.tsx` | `3306119c029f629c851610a01b4f9df2fc19f0a72996affd314d78ba069b5523` | Coincide con la huella original del segundo GREEN |
+| `components/workout-session.characterization.test.tsx` | `3c01bb3d0e2b1c94eb52b58b9bc0e6c012caaac22d918195144234bb241cc4bd` | Idéntico al baseline |
+| `components/workout-session.historical-integrity.test.tsx` | `cacfa0c26bcab012166d12f84ed15f1d3b9dff66d0c66775c37a8ad187a0ffea` | Coincide con la huella original del segundo GREEN |
+| `fixtures/workouts.ts` | `58cccc3f1adccc6da09c8d9c08b2bef76a3b56308f672b992cce190462a67375` | Idéntico al baseline |
+| `helpers/indexeddb.ts` | `b02d8ac42e35070e44fa78aedb9d8d95600f28551e27c1e04cb44bf464fb6627` | Idéntico al baseline |
+| `integration/gym-store.test.ts` | `2346d4474fa843c11f5cecb5c63fb84ae6637dba6e39355c393df20b506b12c8` | Idéntico al baseline |
+| `setup.ts` | `ff395827e278f9c8e7a336b711e8a1ee548fdf069efdd8d27df50308aa33ab43` | Idéntico al baseline |
+| `smoke.test.tsx` | `7b0798c12d18b9923405146df07627bac352ebb1c6180115bcd98fc42595facc` | Idéntico al baseline |
+
+El componente tiene SHA-256 `f5dbc5edf83187e48ec40dcbedb03b8f7fbedc081b989e404dc85c7f78a5e507`. El cierre se detuvo inicialmente porque faltaba el registro anterior de las huellas de los dos tests nuevos. El PO recuperó ambas del reporte original del GREEN defensivo del 10 de diciembre de 2026, apartado «SHA-256 antes = después». Se ejecutó `sha256sum` sobre las dos rutas y ambas coincidieron exactamente con los valores aportados y con la evidencia de preparación del cierre. También se contrastaron nuevamente las huellas de los ocho archivos de tests y de todos los archivos rastreados previamente verificados: permanecen intactos, excepto la actualización autorizada de este backlog. Queda satisfecha la puerta de trazabilidad y GT-FIX-01 se marca **completado dentro de su alcance**.
+
+Se conservan los resultados de las 22/22 pruebas, ambos typechecks y el build aislado, cuyos logs se contrastaron con la evidencia temporal. No se repiten controles vigentes: el componente, las pruebas, las dependencias declaradas y la configuración verificados no han cambiado.
+
+#### Controles finales ejecutados
+
+Se aplicó `ecc:verification-loop` adaptada al alcance autorizado y a [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Entorno: Node 22.13.0, npm 10.9.2, TypeScript 5.7.3 y Vitest 5.1.2, con dependencias locales existentes. Las ejecuciones npm bloquearon por seccomp la creación de sockets distintos de AF_UNIX y usaron configuración, caché y temporales aislados. No hubo instalaciones ni solicitudes externas.
+
+| Control | Resultado real |
+| --- | --- |
+| `npm run typecheck` | Código 0; sin diagnósticos |
+| `npm run typecheck:tests` | Código 0; sin diagnósticos |
+| `npm test` | Código 0; 5/5 archivos y **22/22 pruebas aprobadas**, sin omisiones; duración Vitest 1,46 s |
+| `git diff --check` | Código 0 antes y después de la actualización documental |
+| `npm run build`, solo en copia aislada | Código 0; Vite 6.4.2, 2413 módulos; PWA 1.2.0; 5 entradas de precache, 806,72 KiB |
+| Inspección estática de artefactos PWA | 16 referencias locales resuelven a archivos generados; SW, Workbox, HTML, manifest y assets presentes; base, registro, scope y start_url coherentes con `/gymtracker/` |
+| Revisión del incremento | Solo componente y dos tests; sin cambios de dependencias, configuración, perfiles ni esquema; búsqueda estática acotada sin coincidencias de secretos, solicitudes externas, ejecución insegura, `console.log` ni pruebas omitidas |
+| Hooks Git | `core.hooksPath` sin configurar; `.git/hooks` solo contiene ejemplos `.sample`, sin hooks activos |
+| Diff preparado y `git diff --cached --check` | Diff completo revisado; exactamente las cuatro rutas autorizadas; código 0, sin diagnósticos |
+
+El build se preparó en `/tmp/gt-fix-01-final.08twqzft/project` mediante `git archive` del baseline y superposición exclusiva de los tres archivos del incremento. Se comprobó la igualdad del código con el árbol actual antes de compilar. Se inspeccionaron `package.json`, configuraciones TypeScript/Vite y rutas; `build` ejecuta `tsc -b && vite build`, sin prebuild/postbuild. Se copiaron las dependencias instaladas con archivos independientes: 31.892 archivos verificados por contenido e inode, sin enlaces externos ni archivos compartidos con el repositorio. No se usaron npm ci, scripts de instalación ni directorios modificables compartidos. Los archivos rastreados originales y los dos tests nuevos conservaron sus huellas durante el build y los controles. Los artefactos y `tsconfig.tsbuildinfo` del build se generaron exclusivamente en la copia.
+
+Evidencia temporal: `/tmp/gt-fix-01-final.08twqzft/preparation.json`, `artifacts.json` y `logs/` con comandos, salidas, códigos y comprobación de integridad. Su conservación permanente no está garantizada. Solo este documento se modifica durante el cierre; el componente y los ocho archivos de tests se mantienen sin cambios.
+
+#### Limitaciones, mejoras diferidas y puerta de cierre
+
+- Persistencia y remontaje se verificaron en jsdom con una fábrica fake-indexeddb nueva por prueba y cierre de conexiones; no se accedió a perfiles ni datos personales. No equivalen a recarga real, IndexedDB del navegador ni funcionamiento offline real. No se inició la aplicación.
+- No se ejecutaron lint ni cobertura: ESLint carece de binario local y configuración; la estrategia difiere su reparación y no aprueba comandos de cobertura/E2E. Tampoco se verificaron instalación/actualización PWA, apertura en frío, móviles, accesibilidad integral, concurrencia, doble guardado o fallos de almacenamiento.
+- Se conservan las advertencias de chunk de más de 500 kB (JS principal 707,60 kB, 206,30 kB gzip) y Browserslist de nueve meses. Inspección PWA: HTML `lang=es`, manifest `lang=en`, ambos iconos de 180×180 frente a 192×192/512×512 declarados, fuera del precache. Los PNG coinciden con `public/` del baseline: hallazgos preexistentes, sin corrección en este alcance.
+- Mejoras opcionales diferidas: ampliar regresiones de ambigüedad a sesiones nuevas y cambios de props, validación general de IDs/datos en fronteras y verificaciones con navegador real, cada una con autorización propia. No se amplía ahora la política de identidad/versionado ni se diseñan migraciones o reparación retrospectiva.
+- Los criterios funcionales del incremento, los controles autorizados y el contraste de huellas están satisfechos. El cierre incluye exactamente el componente, ambos tests nuevos y este documento, con mensaje autorizado `fix: preserve historical exercise identity and integrity`. Antes del único commit local se comprueban hooks, las cuatro rutas explícitas, el diff preparado completo y `git diff --cached --check`. El nuevo HEAD y el estado final de Git se reportan en la conversación para evitar una referencia circular en este documento.
+
+Esta sección actualiza el estado de GT-FIX-01 respecto de los apartados históricos siguientes, que conservan su fecha y alcance originales. No autoriza iniciar otra tarea, push, merge ni despliegue.
 
 ### Resultado de GT-ENG-03 — 2026-12-10
 
