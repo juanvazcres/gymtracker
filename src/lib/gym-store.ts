@@ -1,6 +1,8 @@
 import { WorkoutDay, WorkoutLog, defaultWorkoutDays } from './gym-types'
 import { openDB } from 'idb'
 
+export { captureBackup, encodeBackup, decodeBackup, restoreBackup } from './gym-backup'
+
 const DB_NAME = 'gym-db'
 const STORE_DAYS = 'workout-days'
 const STORE_LOGS = 'workout-logs'

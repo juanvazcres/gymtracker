@@ -13,10 +13,26 @@ Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests rep
 | GT-ENG-02: infraestructura mínima de testing | Completado en el alcance autorizado; verificaciones y límites abajo | AUD-12; HU-001/HU-002; RNF-007; AC-001/AC-002 parcial |
 | GT-ENG-03: caracterización | Completado en el alcance autorizado; resultados aceptados por el PO | CHAR-01 a CHAR-07 y dos smoke tests; evidencia y límites abajo |
 | GT-FIX-01: asociación histórica por identidad | Completado en el alcance autorizado y probado; controles y contraste de huellas satisfactorios | AUD-01 resuelto en el alcance probado; RF-005; HU-007; AC-008 (parcial) |
-| GT-DATA-01: respaldo y recuperación | Pendiente; puerta previa si se afecta esquema existente | AUD-16; RF-006; HU-006; AC-022/AC-024 |
+| GT-DATA-01: respaldo y recuperación | Completado técnicamente en el alcance sintético; G6 aprobado por el PO | AUD-16; RF-006; HU-006; AC-022/AC-024 |
 | GT-FEAT-01/02: autoguardado y recuperación | Pendiente de diseño y decisiones del PO | RF-002/003/004; P-001/P-002; AC-003 a AC-006 y AC-023 |
 
 Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
+
+### Resultado técnico de GT-DATA-01 — 2026-12-10 (G6 aprobado)
+
+Rama `feat/gt-data-01-backup-recovery`; baseline/HEAD `50d51d383930f0ae4993008267f7be5b2e50fa7e`. El PO mantuvo G1–G5 al reanudar la sesión interrumpida. Se contrastaron las 13 huellas congeladas, los manifiestos originales y los recursos temporales; G2 siguió vigente y no se repitió el RED inicial. [Registro completo](engineering-evidence/GT-DATA-01/20261210-01/evidence.md), con autorizaciones, entregas nativas, feedback, manifiestos y presupuestos acumulados.
+
+Se añadieron `gym-backup.ts` y únicamente reexportaciones aditivas en el store. La API recibe conexiones explícitas y autorización de nombres sintéticos; captura ambos stores en una lectura coherente, preserva claves/tipos/ausencias/undefined/ceros e identidades mediante un formato etiquetado, valida antes de escribir y restaura solo en destinos vacíos dentro de una transacción. Los rechazos esperan el aborto terminal, además de `tx.done`. No abre bases, cambia el esquema ni modifica CRUD. El [procedimiento](BACKUP_RECOVERY.md) documenta archivo independiente, SHA-256, recuperación y condiciones de parada.
+
+Controles reales en copia temporal independiente: objetivo de respaldo 57/57 PASS; suite 79/79 PASS en seis archivos, incluidas las 22 regresiones existentes; ambos typechecks y build PASS. Se conservaron las expectativas originales durante el feedback: helper de migración portable entre contextos, espera terminal de aborto y dos regresiones de subclases de Array. Los tres bloqueadores se resolvieron con un intento de dos cada uno; el registro conserva también los presupuestos históricos.
+
+En Chromium 157 aislado se descargó el archivo independiente de 3.328 bytes, SHA-256 `e456d9a60b24bf5a68aac10c6f2b91da0ac633164b40e46ac9c9fdb4da03d9cc`, sin cambios tras recuperar una migración sintética abortada. Se comprobó igualdad estricta de fuente/recuperación y persistencia tras recargas reales. Captura, restauración y recuperación con recursos precargados funcionaron sin red y sin nuevas solicitudes. Los cuatro destinos sintéticos conservaron esquema v1; no se accedió a datos personales.
+
+AC-022 queda ensayada en este alcance sintético y AC-024 en el procedimiento precargado. Cada futura migración real exige respaldo efectivo del estado real, recuperabilidad y autorización específica. AC-007 y P-010 siguen abiertas; no se declara completo AC-019 ni PWA offline/instalación/actualización. Lint no ejecutado por ausencia de infraestructura; cobertura/E2E general no ejecutados. Persisten advertencias de chunk y Browserslist. Las tres revisiones independientes finalizaron sin hallazgos y el PO aprobó G6 el 2026-12-10 dentro del alcance acordado (evento E18). Sin commits, push, merge ni despliegues.
+
+El cierre documental reutiliza los controles vigentes: se contrastaron las huellas de pruebas, producción y configuración; no se repitieron pruebas/build ni se instanciaron agentes adicionales. La aprobación del PO se registra separada de la procedencia REAL de las ejecuciones y ESTÁTICA de las revisiones. Cierre técnico completado; Git/publicación y cualquier migración real conservan autorización independiente.
+
+El plan histórico de la sección 6 se conserva como antecedente; la autorización específica y el ensayo de interrupción de GT-DATA-01 se documentan en el registro actual.
 
 ### Resultado de GT-FIX-01 — 2026-12-10
 
