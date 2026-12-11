@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Exercise, WorkoutDay, WorkoutLog, LoggedExercise, LoggedSet } from '@/lib/gym-types'
 import { saveWorkoutLog, generateId } from '@/lib/gym-store'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,7 @@ interface WorkoutSessionProps {
   day: WorkoutDay
   initialLog?: WorkoutLog
   onClose: () => void
-  onSaved: () => void
+  onSaved: () => void | Promise<void>
 }
 
 function hasDuplicateIds(ids: readonly string[]): boolean {
@@ -17,6 +17,8 @@ function hasDuplicateIds(ids: readonly string[]): boolean {
 }
 
 export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSessionProps) {
+  const saveInFlight = useRef(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [exercises, setExercises] = useState<LoggedExercise[]>(
     initialLog?.exercises || day.exercises.map(ex => ({
       exerciseId: ex.id,
@@ -53,24 +55,41 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
   }
 
   const handleSave = async () => {
-    if (hasAmbiguousExerciseIds) return
+    if (hasAmbiguousExerciseIds || saveInFlight.current) return
 
-    const loggedExercises = exercises.filter(ex =>
-      ex.sets.length > 0 || !day.exercises.some(exercise => exercise.id === ex.exerciseId)
-    )
-    const log: WorkoutLog = initialLog
-      ? { ...initialLog, exercises: loggedExercises }
-      : {
-        id: generateId(),
-        date: new Date().toISOString(),
-        dayId: day.id,
-        dayNumber: day.dayNumber,
-        dayName: day.name,
-        exercises: loggedExercises
-      }
-    
-    await saveWorkoutLog(log)
-    onSaved()
+    // Exclude reentrant activations before React can render the disabled button.
+    saveInFlight.current = true
+    setIsSaving(true)
+
+    try {
+      const loggedExercises = exercises.filter(ex =>
+        ex.sets.length > 0 || !day.exercises.some(exercise => exercise.id === ex.exerciseId)
+      )
+      const log: WorkoutLog = initialLog
+        ? { ...initialLog, exercises: loggedExercises }
+        : {
+          id: generateId(),
+          date: new Date().toISOString(),
+          dayId: day.id,
+          dayNumber: day.dayNumber,
+          dayName: day.name,
+          exercises: loggedExercises
+        }
+
+      await saveWorkoutLog(log)
+    } catch {
+      // Keep progress in memory and allow another manual attempt.
+      return
+    } finally {
+      saveInFlight.current = false
+      setIsSaving(false)
+    }
+
+    try {
+      await onSaved()
+    } catch {
+      // Persistence succeeded; a callback failure must not change the write lock.
+    }
   }
 
   const totalSets = exercises.reduce((sum, ex) => sum + ex.sets.length, 0)
@@ -89,7 +108,7 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
             <p className="text-sm text-muted-foreground">{day.name}</p>
           </div>
         </div>
-        <Button onClick={handleSave} disabled={hasAmbiguousExerciseIds} className="gap-2">
+        <Button onClick={handleSave} disabled={hasAmbiguousExerciseIds || isSaving} className="gap-2">
           <Save className="h-4 w-4" />
           Guardar
         </Button>

@@ -15,8 +15,21 @@ Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests rep
 | GT-FIX-01: asociación histórica por identidad | Completado en el alcance autorizado y probado; controles y contraste de huellas satisfactorios | AUD-01 resuelto en el alcance probado; RF-005; HU-007; AC-008 (parcial) |
 | GT-DATA-01: respaldo y recuperación | Completado técnicamente en el alcance sintético; G6 aprobado por el PO | AUD-16; RF-006; HU-006; AC-022/AC-024 |
 | GT-FEAT-01/02: autoguardado y recuperación | Pendiente de diseño y decisiones del PO | RF-002/003/004; P-001/P-002; AC-003 a AC-006 y AC-023 |
+| GT-FEAT-01: exclusión de escrituras manuales simultáneas | Primer incremento acotado cerrado técnicamente; G6 aprobado por el PO | AUD-05 parcial; RF-004; RNF-005; HU-005; AC-006 parcial |
 
 Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
+
+### GT-FEAT-01 — exclusión del guardado manual (incremento acotado cerrado)
+
+Rama `fix/gt-feat-01-save-in-flight`; baseline de implementación `2cced076c204086fc3975041d80178a5808df3df`. El PO aprobó G1 y la ejecución autónoma G2–G5 del primer incremento, con cinco rutas y dos intentos por bloqueador. Después aprobó G6 de este incremento y autorizó, de manera independiente, un único commit local de las cinco rutas con mensaje `fix: prevent concurrent workout session saves`. [Evidencia](engineering-evidence/GT-FEAT-01/20261210-02/evidence.md), eventos E07/E08. El cierre es parcial: GT-FEAT-01 no queda completo. Sin autorización de push, merge, despliegue o siguiente incremento.
+
+`WorkoutSession` impide más de una escritura manual pendiente por instancia mediante una guardia síncrona, complementada por el botón deshabilitado. La exclusión cubre activaciones anteriores al siguiente render y se libera tanto en éxito como en rechazo. Un fallo conserva los ejercicios en memoria sin llamar a `onSaved`; los fallos síncronos/asíncronos posteriores del callback se contienen separadamente, sin alterar el bloqueo de otra escritura. No se añadió interfaz de errores ni se modificaron App, store, tipos compartidos o esquema IndexedDB.
+
+TDD con promesas controladas: pruebas compiladas antes del RED; objetivo inicial 5 FAIL / 1 PASS y tres rechazos no gestionados. La reentrada DOM síncrona reproducía dos llamadas al store frente a una esperada. Con las mismas pruebas congeladas: objetivo 6/6 PASS sin rechazos no gestionados; suite 85/85 PASS en siete archivos, incluidos los 79 casos previos; ambos typechecks y build aislado PASS. Revisión independiente nativa de código sin hallazgos; revisión final del orquestador y contraste de alcance/huellas documentados. No se accedió a entrenamiento personal; controles en copia independiente con red externa bloqueada.
+
+La CLI v1.1 capturó manifiestos y verificó alcance y registros de controles. `compare` conserva su resultado no satisfactorio y presupuesto agotado de la planificación (2/2); no se reintentó. Los contrastes equivalentes de solo lectura están identificados en el registro. Los cambios documentales finales conservan las entradas ejecutables verificadas; no se repitieron pruebas/build por ese delta.
+
+Esta garantía es parcial: no resuelve autoguardado, recuperación, edición mientras se escribe, remontajes, reintentos después del commit, idempotencia persistente ni coordinación entre pestañas. La falta de mensajes completos de error y el riesgo preexistente de perder ediciones posteriores al contenido enviado permanecen explícitos. No se declaran completos AC-003/004/006/019/023. P-001/P-002 siguen abiertas; antes de cualquier futura modificación de esquema se mantiene AC-022 y su autorización específica. Lint no utilizable, cobertura, navegador/recarga real y PWA offline/instalación/actualización no ejecutados en este incremento. Persisten las advertencias de chunk y Browserslist.
 
 ### Resultado técnico de GT-DATA-01 — 2026-12-10 (G6 aprobado)
 
