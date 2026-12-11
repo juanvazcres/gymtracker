@@ -2,10 +2,10 @@
 name: gymtracker-tdd-workflow
 description: Coordina incrementos de ingeniería de GymTracker con trazabilidad, TDD, delegación nativa selectiva y evidencias persistentes. Úsala para correcciones, funcionalidades o refactors con gates; no para consultas simples ni como autorización de ejecución.
 metadata:
-  version: "1"
+  version: "1.1"
 ---
 
-# GymTracker TDD Workflow v1
+# GymTracker TDD Workflow v1.1
 
 ## Política y fuentes
 
@@ -17,12 +17,42 @@ Los resultados fechados GT-ENG-02, GT-ENG-03 y GT-FIX-01 son antecedentes del pr
 
 ## Preparación
 
-1. Registra objetivo, ID GT existente o propuesta pendiente de aceptación, baseline/HEAD, rama, estado del índice y archivos sin seguimiento. Conserva cambios ajenos; detén el trabajo afectado ante diferencias inesperadas.
+1. Registra objetivo, ID GT existente o propuesta pendiente de aceptación (o identificador de mantenimiento autorizado sin relación GT inventada), baseline/HEAD, rama, estado del índice y archivos sin seguimiento. Conserva cambios ajenos; detén el trabajo afectado ante diferencias inesperadas.
 2. Inspecciona contratos, dependencias y [TESTING_STRATEGY.md](../../../docs/TESTING_STRATEGY.md). Selecciona controles existentes por riesgo y revisa sus efectos antes de ejecutarlos. La ausencia de infraestructura es un bloqueo, nunca RED.
 3. Presenta plan incremental, exclusiones, criterios observables, riesgos de datos/offline, propietarios por ruta, comandos y permisos. Incluye ruta de evidencias y presupuesto acordado si habrá reintentos. Obtén aprobación antes de implementar, salvo que la autorización vigente ya cubra concretamente esas fases y rutas.
 4. Lee [quality-gates.md](references/quality-gates.md) antes de decidir transiciones. Usa [evidence-template.md](references/evidence-template.md) para persistir evidencia antes de cada transición y [handoff-template.md](references/handoff-template.md) al delegar o transferir propiedad. La [guía del proyecto](../../../docs/AGENT_WORKFLOW.md) explica antecedentes y límites.
 
 Propón `docs/engineering-evidence/<GT-ID>/<run-id>/evidence.md` para futuras ejecuciones. Incluye la ruta exacta en el alcance autorizado antes de crearla; no generes registros al descubrir esta skill. El orquestador es su único escritor. Excluye datos personales, credenciales, volcados de almacenamiento y logs completos innecesarios.
+
+Para mantenimiento sin GT, usa solo el identificador/ruta aceptados por el PO.
+No reescribas ejecuciones históricas para adecuarlas a v1.1. Carga referencias por
+decisión: gates al transicionar, plantilla al registrar, handoff al transferir y
+[automation.md](references/automation.md) al usar la CLI o reanudar. No copies
+fuentes ya identificadas por ruta, snapshot y evento. Plan aprobado no acredita
+infraestructura, RED, propietario libre ni disponibilidad técnica de otra fase.
+
+## CLI de lectura y reanudación
+
+Una sola [CLI](scripts/workflow-tools.mjs), sin dependencias nuevas, admite
+`manifest`, `compare`, `scope` y `control` con JSON por stdin/stdout. Lee el
+[contrato](references/automation.md) antes de invocarla. Requiere autorización de
+lectura/ejecución; nunca ejecuta el descriptor de un control ni decide gates.
+
+`manifest` captura HEAD, índice y no rastreados no ignorados, bytes y ejecutabilidad.
+`compare` contrasta inventarios/huellas; `scope` comprueba rutas exactas aprobadas
+contra dos snapshots y preserva diferencias ajenas iniciales; `control` valida
+estructura/estado y compara entradas. Código 0 solo acredita su comprobación
+estructural; no veracidad, suficiencia semántica, seguridad absoluta ni aprobación.
+Identifica aparte inputs ignorados necesarios: este inventario no acredita
+dependencias externas ni entorno.
+
+Al reanudar, recupera manifiestos originales y eventos; contrasta autorizaciones,
+HEAD/rama/alcance y captura actual con escritores detenidos. Concilia agentes y
+recursos por identidad/dueño real antes de reasignar. Registra PID e inicio/token,
+perfil/ruta/origen/puerto según recurso; un identificador aislado no prueba
+propiedad. La CLI no consulta ni termina procesos. Si faltan huellas históricas,
+bloquea el gate afectado; no las reconstruyas con bytes actuales. Preserva intentos
+usados, procedencia y bloqueadores al transferir o reanudar.
 
 ## Participantes y delegación real
 

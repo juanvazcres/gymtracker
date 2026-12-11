@@ -1,4 +1,4 @@
-# Quality gates v1
+# Quality gates v1.1
 
 Condiciones de salida del [workflow](../SKILL.md), sin conceder permisos. Antes de cada cambio de fase, el orquestador guarda decisión, evidencia y bloqueadores en el [registro](evidence-template.md). Si no puede persistirlo en la ruta autorizada, no avanza.
 
@@ -11,6 +11,27 @@ Condiciones de salida del [workflow](../SKILL.md), sin conceder permisos. Antes 
 | G4 — refactor/revisión | Refactor omitido con motivo o justificado, autorizado y verificado; revisión proporcional sobre snapshot estable; sin bloqueadores abiertos; invalidaciones por cambios posteriores registradas |
 | G5 — verificación final | Matriz criterio → prueba/inspección → evidencia vigente; controles requeridos satisfechos; documentación/diff completo revisados; huellas/entorno vinculan resultados al contenido final; pendientes explícitos |
 | G6 — cierre autorizado | Evidencia persistida/contrastada; requisitos aprobados satisfechos en su alcance; estado Git reportado y permisos de cierre requeridos obtenidos; operaciones Git/publicación conservan autorización independiente |
+
+## Aprobación, disponibilidad y automatización
+
+G0–G6 y sus aprobaciones humanas se conservan. Registra separadamente autorización
+vigente y disponibilidad técnica por fase: infraestructura, entradas originales
+recuperadas, RED válido, propietario exclusivo libre, recursos conciliados y
+ausencia de bloqueadores. Plan aprobado no equivale a fase lista; herramienta
+disponible no equivale a permiso.
+
+La [CLI local](automation.md) ayuda con estructura/igualdad, sin aprobar gates ni
+ejecutar controles. Antes de GREEN congela inventario y SHA-256 originales;
+compare/scope incluyen contenido, altas/bajas, índice y no rastreados no ignorados.
+Comprueba aparte dependencias ignoradas/externas y entorno pertinente. Un digest
+válido no acredita autenticidad o inventario semánticamente suficiente.
+
+Al reanudar aplica automation.md: mismo baseline/alcance, evidencias originales,
+agentes/recursos y dueño/identidad comprobados, controles vigentes o invalidados,
+presupuesto acumulado y próxima acción permitida. No regeneres huellas perdidas
+ni mates procesos por coincidencia de PID/puerto. Un control running/interrupted
+o recurso unknown requiere conciliación fuera de la CLI; no acredita PASS ni
+libera propiedad automáticamente.
 
 ## RED válido y excepciones
 

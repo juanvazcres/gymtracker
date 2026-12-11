@@ -1,6 +1,47 @@
 # Workflow de ingeniería multiagente de GymTracker
 
-Versión 1. Baseline de diseño: `a286cc82b01c3683cf6040eb50016c1e0e4a9e14`. Esta guía describe la skill [gymtracker-tdd-workflow](../.agents/skills/gymtracker-tdd-workflow/SKILL.md). [AGENTS.md](../AGENTS.md) sigue siendo la política obligatoria y [TESTING_STRATEGY.md](TESTING_STRATEGY.md) mantiene herramientas, aislamiento y límites de pruebas.
+Versión 1.1. Baseline original de diseño v1: `a286cc82b01c3683cf6040eb50016c1e0e4a9e14`; baseline del incremento v1.1: `5b2a539150eb0c56f6424d145d476fc88cf09ac6`. Esta guía describe la skill [gymtracker-tdd-workflow](../.agents/skills/gymtracker-tdd-workflow/SKILL.md). [AGENTS.md](../AGENTS.md) sigue siendo la política obligatoria y [TESTING_STRATEGY.md](TESTING_STRATEGY.md) mantiene herramientas, aislamiento y límites de pruebas.
+
+## Incremento v1.1
+
+Se conserva G0–G6 y las aprobaciones humanas. La aprobación de un plan determina
+qué puede hacerse; la disponibilidad técnica de la fase requiere comprobar RED,
+evidencias originales, infraestructura, propiedad exclusiva y recursos. Se
+registran ambas decisiones por separado antes de continuar fases autorizadas.
+
+La [automatización local](../.agents/skills/gymtracker-tdd-workflow/references/automation.md)
+define una única CLI Node.js de lectura, sin dependencias nuevas, con entrada y
+salida JSON. `manifest` inventaría HEAD/índice/no rastreados no ignorados y huellas;
+`compare` detecta contenido, altas/bajas y cambios preparados; `scope` contrasta
+rutas exactas aprobadas sin restaurar cambios ajenos; `control` valida registros
+y compara entradas, sin ejecutar el comando que describen. No hay shell, diff
+externo, actualizaciones del índice ni terminación de procesos desde la CLI.
+
+La CLI comprueba estructura e igualdad; no certifica veracidad, suficiencia
+semántica, seguridad absoluta ni aprobación de gates. Un control fallido puede
+tener estructura válida, y procedencia APORTADA conserva su condición aunque sus
+entradas coincidan. Inputs ignorados/externos y entorno se contrastan aparte.
+Su captura requiere escritores detenidos y no promete atomicidad frente a un
+adversario concurrente. No genera evidencias al descubrir la skill.
+
+Para reanudar: recuperar contrato/autorización y eventos/manifiestos originales;
+contrastar baseline/rama/alcance; identificar agentes/recursos por dueño e identidad
+verificable; comparar entradas; conciliar propiedad y controles vigentes/invalidados;
+persistir decisión, presupuesto y próxima fase. Un PID/puerto aislado no demuestra
+identidad. No reconstruir huellas perdidas ni reescribir historia: bloquear la
+fase que las requiere. El protocolo completo está en automation.md.
+
+Los [handoffs compactos](../.agents/skills/gymtracker-tdd-workflow/references/handoff-template.md)
+usan IDs/rutas/huellas de eventos para evitar copias, conservando contratos,
+propiedad, RED, controles, permisos, recursos y condiciones de parada. Se mantiene
+la plantilla ampliada para casos complejos. Cargar referencias al necesitarlas
+reduce repetición; no se afirma ahorro medido de tokens ni rendimiento.
+
+Ejecución actual: [WORKFLOW-V1-1 / 20261210-01](engineering-evidence/WORKFLOW-V1-1/20261210-01/evidence.md),
+identificador autorizado de mantenimiento, sin vínculo GT inventado. Pruebas de la
+CLI con node:test y repositorios temporales sintéticos; no amplían la verificación
+funcional de GymTracker ni sus garantías de datos/offline. La evidencia y cierre
+históricos de v1 siguientes conservan su procedencia y alcance originales.
 
 ## Arquitectura y responsabilidades
 

@@ -1,6 +1,34 @@
-# Plantilla de handoff v1
+# Plantilla de handoff v1.1
 
 Completa campos pertinentes; una ausencia que impida el gate es bloqueante. El orquestador incorpora asignación/respuesta al [registro](evidence-template.md); los perfiles existentes entregan en conversación y no escriben ese archivo.
+
+## Handoff compacto predeterminado
+
+Referencia eventos/manifiestos originales en vez de copiar contratos y logs.
+Compactar no elimina evidencia requerida. Antes del despacho lee el perfil real;
+no repitas planificación aprobada mediante otro agente.
+
+```text
+Task/cycle; native profile + actual ID (pending until dispatch):
+Objective/deliverable + observable acceptance:
+Authorization event; approved phases; technically ready gate + evidence event:
+Branch/HEAD/baseline; immutable input/test manifest IDs + hashes:
+Exclusive writable paths/resources + owner (none for static review):
+Prior owner released / new owner accepted; other participants/barrier:
+Contracts/policy/profile paths + relevant RF/HU/AC or explicit absence:
+Exact permitted controls/cwd/effects/isolation; sole evidence writer/path:
+RED case/expected/observed/exit/source; frozen rerun + regressions:
+Resources: kind/owner/locator/identity/state; reconciliation source if resumed:
+Attempts used/remaining per blocker; missing evidence/stop/next permitted step:
+Return: changed paths, input match, actual results or static findings + limits.
+```
+
+En reanudación, una huella requerida perdida bloquea la transferencia afectada.
+No atribuyas procesos por PID/puerto solamente ni termines recursos desde la CLI.
+No confundas aprobación del plan con gate disponible. Para casos complejos usa
+el detalle ampliado siguiente, manteniendo IDs estables y fuentes originales.
+
+## Detalle ampliado cuando haga falta
 
 ```text
 Task / increment / cycle:
