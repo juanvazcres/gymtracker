@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "kit_name": "Agentic Engineering Kit",
+  "kit_version": "0.1.0",
+  "kit_status": "internal_candidate",
+  "source_commit": "fedaddce95fc0ea740ef7f3a9a94dcaaea96eb0a",
+  "consumer_baseline": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+  "approval_reference": "Product Owner G1 approval with scope adjustments, 2026-12-18; docs/engineering-evidence/AEK-INTEGRATION/20261218-01/evidence.md",
+  "copy_method": "Independent regular files copied from pinned Git blobs; no runtime source dependency",
+  "components": [
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/NOTICE.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/NOTICE.md",
+      "source_sha256": "43399874411354e27f80b9c7103fd939d13582f1a23b1e261ff5e7285f098be0",
+      "installed_sha256": "43399874411354e27f80b9c7103fd939d13582f1a23b1e261ff5e7285f098be0",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/SKILL.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/SKILL.md",
+      "source_sha256": "08c76b2827d93a40a5c980bb0e0fa26c950c4edf59c2fba1d149750d6ec7e2e5",
+      "installed_sha256": "08c76b2827d93a40a5c980bb0e0fa26c950c4edf59c2fba1d149750d6ec7e2e5",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/DETERMINISTIC_VERIFICATION.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/DETERMINISTIC_VERIFICATION.md",
+      "source_sha256": "85f6ac8345298a49d39334756c0a17bf6611a108648a28ba705b0502e3c12d9d",
+      "installed_sha256": "85f6ac8345298a49d39334756c0a17bf6611a108648a28ba705b0502e3c12d9d",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/EVIDENCE.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/EVIDENCE.md",
+      "source_sha256": "8b2c0df3a3c30709d38ad65a04f98260c9b4ad92721fd23a990385341697033b",
+      "installed_sha256": "8b2c0df3a3c30709d38ad65a04f98260c9b4ad92721fd23a990385341697033b",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/HANDOFF.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/HANDOFF.md",
+      "source_sha256": "16deda062ebe20f93f89a87ea0949d231426490325e272b8b011776ec96a7385",
+      "installed_sha256": "16deda062ebe20f93f89a87ea0949d231426490325e272b8b011776ec96a7385",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/PROJECT_CONTEXT.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/PROJECT_CONTEXT.md",
+      "source_sha256": "d7406e3f56a75289038a3a9a6405699b8d15f0487136dac85f0e3486071d3530",
+      "installed_sha256": "d7406e3f56a75289038a3a9a6405699b8d15f0487136dac85f0e3486071d3530",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/QUALITY_GATES.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/QUALITY_GATES.md",
+      "source_sha256": "1b15d913604797b02ed27ca60bf10bb42b8ae9a602e4b4d7f3cb17f6f598a1bb",
+      "installed_sha256": "1b15d913604797b02ed27ca60bf10bb42b8ae9a602e4b4d7f3cb17f6f598a1bb",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/RESUMPTION.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/RESUMPTION.md",
+      "source_sha256": "eb0156542c0af58b9eed2c695eaf7fc999fc7a4b528108787faa8e2f8bd72eab",
+      "installed_sha256": "eb0156542c0af58b9eed2c695eaf7fc999fc7a4b528108787faa8e2f8bd72eab",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/core/WORKFLOW.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/core/WORKFLOW.md",
+      "source_sha256": "e1ecd85e7490cfde73bff9ffd0f7c737d35c7481e7c0ee0417ae246fb519d28c",
+      "installed_sha256": "e1ecd85e7490cfde73bff9ffd0f7c737d35c7481e7c0ee0417ae246fb519d28c",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/references/automation.md",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/references/automation.md",
+      "source_sha256": "7338367dc1e84eea344df55c285ada8ac958141b59a4403f522027d48bf49aaf",
+      "installed_sha256": "7338367dc1e84eea344df55c285ada8ac958141b59a4403f522027d48bf49aaf",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/scripts/workflow-tools.mjs",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/scripts/workflow-tools.mjs",
+      "source_sha256": "c56064f3f608f6544e878b18f33e66f50a9973e8c279707182c0ea3a11b6558e",
+      "installed_sha256": "c56064f3f608f6544e878b18f33e66f50a9973e8c279707182c0ea3a11b6558e",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/skills/engineering-tdd-workflow/scripts/workflow-tools.test.mjs",
+      "installed_path": ".agents/skills/engineering-tdd-workflow/scripts/workflow-tools.test.mjs",
+      "source_sha256": "6fb605c742553ffcbc719fcbf7ab59ebb59d743a0addb5cfa0cbc86f3f411f0b",
+      "installed_sha256": "6fb605c742553ffcbc719fcbf7ab59ebb59d743a0addb5cfa0cbc86f3f411f0b",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/agents/engineering_architect.toml",
+      "installed_path": ".codex/agents/engineering_architect.toml",
+      "source_sha256": "87791b987c08811f6e0cbf8157076537f1010ff8e311e8c521a73ed1cca2077f",
+      "installed_sha256": "87791b987c08811f6e0cbf8157076537f1010ff8e311e8c521a73ed1cca2077f",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/agents/engineering_code_reviewer.toml",
+      "installed_path": ".codex/agents/engineering_code_reviewer.toml",
+      "source_sha256": "3d60231e4bf4ebc72f10f518cd8956427b93a3225d1695c65a0b88dce780cbfe",
+      "installed_sha256": "3d60231e4bf4ebc72f10f518cd8956427b93a3225d1695c65a0b88dce780cbfe",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/agents/engineering_developer.toml",
+      "installed_path": ".codex/agents/engineering_developer.toml",
+      "source_sha256": "1bf2d0fdb4a2345b57962f08e1a06e3cdde6e6a74a546c3018fe7dab75c6d90b",
+      "installed_sha256": "1bf2d0fdb4a2345b57962f08e1a06e3cdde6e6a74a546c3018fe7dab75c6d90b",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/agents/engineering_planner.toml",
+      "installed_path": ".codex/agents/engineering_planner.toml",
+      "source_sha256": "45b14f6e37dcbd462e837315bd9e81ccb09efb3ee1a519cc09c47916dbbb255e",
+      "installed_sha256": "45b14f6e37dcbd462e837315bd9e81ccb09efb3ee1a519cc09c47916dbbb255e",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/agents/engineering_security_reviewer.toml",
+      "installed_path": ".codex/agents/engineering_security_reviewer.toml",
+      "source_sha256": "fac3b584447841f791d967946263546af6df4e1f46932e65b10dd308d6f8a3ed",
+      "installed_sha256": "fac3b584447841f791d967946263546af6df4e1f46932e65b10dd308d6f8a3ed",
+      "mode": "copied"
+    },
+    {
+      "source_path": "adapters/codex/agents/engineering_tdd_guide.toml",
+      "installed_path": ".codex/agents/engineering_tdd_guide.toml",
+      "source_sha256": "f6929e4fbc15917bbfae4137ec9df851b9e5bd14e884e84bfcc142595e137d32",
+      "installed_sha256": "f6929e4fbc15917bbfae4137ec9df851b9e5bd14e884e84bfcc142595e137d32",
+      "mode": "copied"
+    }
+  ],
+  "consumer_adaptations": [
+    {
+      "source_path": "templates/base/AGENTS.md",
+      "installed_path": "AGENTS.md",
+      "source_sha256": "8ea208b93236af76eb9e63cf983f4ace7ae9a08508925296f5a40b6c724612ce",
+      "installed_sha256": "1b3bfd80732c50b18a8c5a451f310dbb457f2f4e673499c5ff5668c443abec01",
+      "mode": "adapted",
+      "adaptation_reference": "docs/AEK_INTEGRATION.md"
+    },
+    {
+      "source_path": "templates/base/project-context.toml",
+      "installed_path": "project-context.toml",
+      "source_sha256": "5571b69cdba39ad5fc0d451fd273dce879c536a1e75a632a5338d8035a5de43e",
+      "installed_sha256": "bc98d6ab7dc2b3f047e7402977290bc8513be705c1cb2642bdf62a95027438d8",
+      "mode": "adapted",
+      "adaptation_reference": "docs/AEK_INTEGRATION.md"
+    }
+  ],
+  "original_policy": {
+    "path": "AGENTS.md",
+    "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+    "sha256": "87d25c2faac928f60bb0fd2759627b9b1064986cb2988d68cd621d61b9fc1db5"
+  },
+  "retired_components": [
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/SKILL.md",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "b17f214ec59242abd0b2e8aa19e194ab03c61c4ccce5744f825b2b4a2fb5db65"
+    },
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/references/automation.md",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "d701fa0469bb12e62bfd029109d1e97192d08f84d24d02de307d7386a0106287"
+    },
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/references/evidence-template.md",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "dba6feb24fc4a933f65aca9fa620427e13d1f0bb7cdf2d7d6b1653cdf47a01b2"
+    },
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/references/handoff-template.md",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "4af38b2ee3cf1c6a15a8907eb2dfc7d02321a31ef49876b616dcc3b31af783ff"
+    },
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/references/quality-gates.md",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "4b28e3f834bc7cb66fb7430ad2c32da88c8fa580a8e09d030359e1154818b00e"
+    },
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.mjs",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "c56064f3f608f6544e878b18f33e66f50a9973e8c279707182c0ea3a11b6558e"
+    },
+    {
+      "original_path": ".agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.test.mjs",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "6fb605c742553ffcbc719fcbf7ab59ebb59d743a0addb5cfa0cbc86f3f411f0b"
+    },
+    {
+      "original_path": ".codex/agents/gymtracker_architect.toml",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "bd4fc09465204c8f8e693209424a46a9f3cf458e33d0f91b5b3d469c78d70626"
+    },
+    {
+      "original_path": ".codex/agents/gymtracker_code_reviewer.toml",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "6bc1be55953b56434f43022ced715875405dab2ebc3b104c9fdfae57e1501180"
+    },
+    {
+      "original_path": ".codex/agents/gymtracker_developer.toml",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "adf0f05c460f0660daa618df7007415ad1c37a671ef3445937d6cf902efd2dd0"
+    },
+    {
+      "original_path": ".codex/agents/gymtracker_planner.toml",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "7b41be94825e11542b2ae394844bd567a011af1089e4d409e1702392d60c7ac9"
+    },
+    {
+      "original_path": ".codex/agents/gymtracker_security_reviewer.toml",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "e1baef84be991ace7273ace1cc812794b57358fcbc19eeb88e10db7751089429"
+    },
+    {
+      "original_path": ".codex/agents/gymtracker_tdd_guide.toml",
+      "recovery_commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+      "sha256": "05a04edbc04aaf31c83a54eb980201ea5ab4345c4c705289d2df7d3028e463ed"
+    }
+  ],
+  "preserved_baseline": {
+    "commit": "071d72e4ceb18592bd08e5315bb74377a8d344ca",
+    "excluded_paths": [
+      "AGENTS.md",
+      ".agents/skills/gymtracker-tdd-workflow/SKILL.md",
+      ".agents/skills/gymtracker-tdd-workflow/references/automation.md",
+      ".agents/skills/gymtracker-tdd-workflow/references/evidence-template.md",
+      ".agents/skills/gymtracker-tdd-workflow/references/handoff-template.md",
+      ".agents/skills/gymtracker-tdd-workflow/references/quality-gates.md",
+      ".agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.mjs",
+      ".agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.test.mjs",
+      ".codex/agents/gymtracker_architect.toml",
+      ".codex/agents/gymtracker_code_reviewer.toml",
+      ".codex/agents/gymtracker_developer.toml",
+      ".codex/agents/gymtracker_planner.toml",
+      ".codex/agents/gymtracker_security_reviewer.toml",
+      ".codex/agents/gymtracker_tdd_guide.toml"
+    ],
+    "file_count": 123,
+    "inventory_format": "sorted path + NUL + lowercase SHA-256 + LF, UTF-8",
+    "inventory_sha256": "06ef933cc200fb1c963cdb02e82acb11132a9c81ca0e4229c17a5fa5fddd21e8",
+    "regression_paths": [
+      "package-lock.json",
+      "package.json",
+      "pnpm-lock.yaml",
+      "src/App.tsx",
+      "src/components/exercise-logger.tsx",
+      "src/components/progress-charts.tsx",
+      "src/components/routine-editor.tsx",
+      "src/components/theme-provider.tsx",
+      "src/components/ui/accordion.tsx",
+      "src/components/ui/alert-dialog.tsx",
+      "src/components/ui/alert.tsx",
+      "src/components/ui/aspect-ratio.tsx",
+      "src/components/ui/avatar.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/breadcrumb.tsx",
+      "src/components/ui/button-group.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/calendar.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/carousel.tsx",
+      "src/components/ui/chart.tsx",
+      "src/components/ui/checkbox.tsx",
+      "src/components/ui/collapsible.tsx",
+      "src/components/ui/command.tsx",
+      "src/components/ui/context-menu.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/drawer.tsx",
+      "src/components/ui/dropdown-menu.tsx",
+      "src/components/ui/empty.tsx",
+      "src/components/ui/field.tsx",
+      "src/components/ui/form.tsx",
+      "src/components/ui/hover-card.tsx",
+      "src/components/ui/input-group.tsx",
+      "src/components/ui/input-otp.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/item.tsx",
+      "src/components/ui/kbd.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/menubar.tsx",
+      "src/components/ui/navigation-menu.tsx",
+      "src/components/ui/pagination.tsx",
+      "src/components/ui/popover.tsx",
+      "src/components/ui/progress.tsx",
+      "src/components/ui/radio-group.tsx",
+      "src/components/ui/resizable.tsx",
+      "src/components/ui/scroll-area.tsx",
+      "src/components/ui/select.tsx",
+      "src/components/ui/separator.tsx",
+      "src/components/ui/sheet.tsx",
+      "src/components/ui/sidebar.tsx",
+      "src/components/ui/skeleton.tsx",
+      "src/components/ui/slider.tsx",
+      "src/components/ui/sonner.tsx",
+      "src/components/ui/spinner.tsx",
+      "src/components/ui/switch.tsx",
+      "src/components/ui/table.tsx",
+      "src/components/ui/tabs.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/components/ui/toast.tsx",
+      "src/components/ui/toaster.tsx",
+      "src/components/ui/toggle-group.tsx",
+      "src/components/ui/toggle.tsx",
+      "src/components/ui/tooltip.tsx",
+      "src/components/ui/use-mobile.tsx",
+      "src/components/ui/use-toast.ts",
+      "src/components/workout-day-card.tsx",
+      "src/components/workout-history.tsx",
+      "src/components/workout-session.tsx",
+      "src/hooks/use-mobile.ts",
+      "src/hooks/use-toast.ts",
+      "src/index.css",
+      "src/lib/gym-backup.ts",
+      "src/lib/gym-store.ts",
+      "src/lib/gym-types.ts",
+      "src/lib/utils.ts",
+      "src/main.tsx",
+      "src/vite-env.d.ts",
+      "tests/components/workout-session.aud-01.test.tsx",
+      "tests/components/workout-session.characterization.test.tsx",
+      "tests/components/workout-session.historical-integrity.test.tsx",
+      "tests/components/workout-session.save-in-flight.test.tsx",
+      "tests/fixtures/backup.ts",
+      "tests/fixtures/workouts.ts",
+      "tests/helpers/backup-database.ts",
+      "tests/helpers/indexeddb.ts",
+      "tests/integration/gym-backup.test.ts",
+      "tests/integration/gym-store.test.ts",
+      "tests/manual/backup-recovery.browser.ts",
+      "tests/manual/backup-recovery.html",
+      "tests/setup.ts",
+      "tests/smoke.test.tsx",
+      "tsconfig.json",
+      "tsconfig.test.json",
+      "tsconfig.tsbuildinfo",
+      "vite.config.ts",
+      "vitest.config.ts"
+    ]
+  },
+  "native_discovery_evidence": "docs/engineering-evidence/AEK-INTEGRATION/20261218-01/evidence.md",
+  "hash_limits": "Hashes establish byte equality, not authority or semantic sufficiency. Lock and evolving evidence excluded from self-hashing.",
+  "rights": "Internal local incorporation only; preserve installed NOTICE.md; no general public license or relicensing."
+}

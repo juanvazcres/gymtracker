@@ -1,5 +1,12 @@
 # AGENTS.md — GymTracker
 
+Read [project-context.toml](project-context.toml) for consumer sources and controls.
+The only active engineering procedure is the locally incorporated AEK
+[engineering-tdd-workflow](.agents/skills/engineering-tdd-workflow/SKILL.md).
+This project policy and current session authorization remain mandatory; AEK
+does not grant permissions or weaken the product restrictions below.
+See [integration and recovery](docs/AEK_INTEGRATION.md) for provenance and history.
+
 ## 1. Project Overview
 
 GymTracker is an existing Progressive Web Application for managing workout routines, recording training sessions, reviewing workout history, and visualizing exercise progress.
@@ -33,30 +40,14 @@ Express, MongoDB, authentication, and remote synchronization are potential futur
 
 ## 4. Development Workflow
 
-Before implementation:
-
-1. Inspect the existing code and relevant documentation.
-2. Understand the current behavior and requirements.
-3. Identify affected components and dependencies.
-4. Evaluate potential regressions and data-loss risks.
-5. Present an incremental implementation plan.
-6. Define acceptance criteria and testing requirements.
-7. Request user approval before implementation.
-
-During implementation:
-
-- Prefer small, focused, and reversible changes.
-- Preserve existing functionality unless a change is explicitly approved.
-- Apply Test-Driven Development when appropriate.
-- Run relevant checks and tests.
-- Avoid unrelated modifications.
-
-After implementation:
-
-- Review the resulting changes.
-- Verify acceptance criteria.
-- Update relevant documentation.
-- Report test results, risks, and remaining limitations.
+Follow the installed [workflow](.agents/skills/engineering-tdd-workflow/core/WORKFLOW.md)
+and [G0–G6](.agents/skills/engineering-tdd-workflow/core/QUALITY_GATES.md): inspect
+existing behavior/contracts, define scope, risks, acceptance, ownership and controls,
+and obtain approval before implementation. Honor an existing approval that already
+covers the concrete phases, paths and effects; do not request it redundantly.
+Prefer small, focused, reversible changes; preserve existing functionality unless
+an approved change requires otherwise. Review changes and acceptance, update
+relevant documentation, and report actual checks, risks and limitations.
 
 ## 5. Architecture Principles
 
@@ -79,6 +70,10 @@ IndexedDB is the current persistence mechanism.
 - Never use personal workout data as test fixtures.
 - Review schema compatibility before modifying IndexedDB.
 - Require a backup and recovery strategy before data migrations.
+- Before any schema change affecting existing data, require specific authorization
+  and AC-022 evidence: an independent intact backup, recovery rehearsed into an
+  empty isolated destination, values/IDs/relationships verified, and failure
+  recovery documented. Prior synthetic evidence does not authorize a real migration.
 - Do not replace IndexedDB with remote storage without an approved migration and synchronization strategy.
 
 ## 7. PWA and Offline Support
@@ -112,7 +107,9 @@ IndexedDB is the current persistence mechanism.
 - Verify existing workout, routine, history, and progress workflows.
 - Verify persistence after page reload.
 - Verify offline behavior when applicable.
-- Run the relevant build, type-checking, linting, and testing commands.
+- Select relevant build, type-checking, linting, and testing controls by risk and
+  current authorization; inspect effects and isolation before execution. Preserve
+  valid results rather than repeating unaffected checks by routine.
 - Never report a check as successful unless it was actually executed successfully.
 - Clearly identify missing or unavailable testing infrastructure.
 
@@ -143,17 +140,26 @@ IndexedDB is the current persistence mechanism.
 
 ## 12. ECC Skills and Agent Collaboration
 
-- Use relevant installed ECC skills when they improve the assigned task.
-- Inspect agent definitions before using unfamiliar roles.
-- Do not assume that installed agent definitions are registered as native Codex subagents.
-- Distinguish between applying an agent profile and spawning an independent subagent.
-- The main agent is responsible for coordinating delegated work.
-- Assign clear objectives, scope, and acceptance criteria to each subagent.
-- Prefer parallel execution only for independent tasks.
-- Prevent concurrent modifications to overlapping files.
-- Require review and verification before integrating delegated changes.
-- Preserve all approval and security requirements across delegated tasks.
-- Report the skills and agents actually used.
+Use only the six installed `engineering_*` profiles with the AEK skill. Read the
+selected definition and verify exact native availability before dispatch; applying
+a profile manually is not independent delegation. Follow the installed
+[handoff](.agents/skills/engineering-tdd-workflow/core/HANDOFF.md) for objectives,
+acceptance, exclusive file/resource ownership and actual participant identities.
+The main agent coordinates, records evidence and reviews deliveries; parallelize
+only independent work and preserve all permissions across participants.
+Reviewers are static, do not write reports or execute controls, and no profile
+subdelegates. Use relevant installed ECC skills only when helpful and compatible;
+ECC is optional. Report skills and actual agents used. Role restrictions are
+behavioral, not a separate sandbox.
+
+`docs/AGENT_WORKFLOW.md` and the methodological section of
+`docs/TESTING_STRATEGY.md` describe the previous GymTracker procedure and are
+historical, not a second active workflow. Their dated results, infrastructure,
+test isolation and verification limits remain evidence/sources; contrast older
+statements with later closures in `docs/ENGINEERING_BACKLOG.md`. Historical
+documents and evidence must not be rewritten, nor treated as current permission.
+Use current product sources from the context, preserve IDs, and distinguish
+approved DP decisions, draft requirements and open P-001–P-012 questions.
 
 ## 13. Definition of Done
 

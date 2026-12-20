@@ -1,0 +1,89 @@
+# Consumer configuration. Commands describe controls; session approval authorizes them.
+schema_version = 1
+status = "configured"
+
+[project]
+name = "GymTracker"
+root = "."
+communication_language = "es"
+source_language = "en"
+owner = "Project Product Owner"
+context_approval_source = "G1 approval and scope adjustments, 2026-12-18; docs/engineering-evidence/AEK-INTEGRATION/20261218-01/evidence.md"
+
+[technology]
+languages = ["TypeScript (strict)", "JavaScript", "HTML", "CSS"]
+runtimes = ["Browser PWA", "Node.js for development and optional CLI; not an application network dependency"]
+frameworks = ["React", "Vite", "Tailwind CSS", "shadcn/ui", "Radix UI", "Recharts", "vite-plugin-pwa"]
+storage = ["IndexedDB via idb; gym-db v1, workout-days and workout-logs; source src/lib/gym-store.ts"]
+tool_versions = ["package.json and package-lock.json are dependency sources", "2026-12-18 observed: Node 22.13.0, npm 10.9.2, Git 2.43.0", "CLI requires Node 22 and Git; core requires no runtime"]
+
+[architecture]
+description = "Existing local React/TypeScript/Vite PWA with IndexedDB; GitHub Pages base /gymtracker/."
+sources = ["AGENTS.md", "src/App.tsx", "src/lib/gym-store.ts", "src/lib/gym-types.ts", "vite.config.ts", "docs/ROADMAP.md"]
+conventions = ["Spanish UI and communication; English code, identifiers, comments and Conventional Commit messages", "SOLID, KISS, DRY, YAGNI proportionately; incremental reversible changes", "Validate boundary data, preserve strict typing, handle errors explicitly; accessible mobile UI"]
+boundaries = ["Preserve routines, sessions, history, progress, stable IDs and relationships", "Preserve offline workflows, service worker, manifest, icons and /gymtracker/ compatibility", "Express, MongoDB, authentication and synchronization are future additions, not implemented architecture", "No new framework, global state, monorepo, microservices, remote storage or mandatory network dependency without approved justification"]
+
+[documentation]
+available = ["AGENTS.md", "docs/PRODUCT_VISION.md", "docs/REQUIREMENTS.md", "docs/BUSINESS_RULES.md", "docs/BACKLOG.md", "docs/ROADMAP.md", "docs/TECHNICAL_AUDIT.md", "docs/ENGINEERING_BACKLOG.md", "docs/TESTING_STRATEGY.md", "docs/BACKUP_RECOVERY.md", "docs/AGENT_WORKFLOW.md", "docs/AEK_INTEGRATION.md"]
+requirements = ["docs/REQUIREMENTS.md: revision 2 draft", "docs/BACKLOG.md: HU/AC and approval status; not blanket implementation approval"]
+business_rules = ["docs/BUSINESS_RULES.md: revision 2, distinguish proposals from approved decisions"]
+decisions = ["docs/PRODUCT_VISION.md: DP-001–DP-011 approved product decisions, not proof of delivery", "docs/ROADMAP.md: P-001–P-012 remain open", "docs/ENGINEERING_BACKLOG.md: dated closures supersede older pending statements; not current execution permission"]
+testing = ["docs/TESTING_STRATEGY.md: infrastructure, isolation and dated verification limits remain sources; its old methodology is historical", "docs/BACKUP_RECOVERY.md", "docs/AGENT_WORKFLOW.md: historical previous workflow/evidence, not active procedure", "docs/engineering-evidence/: immutable historical runs; current run appended separately"]
+
+[quality]
+controls = [
+  { id = "unit", argv = ["npm", "test"], cwd = ".", effects = ["Node/jsdom tests using fresh fake-indexeddb per test", "Vitest cache under node_modules/.cache/vitest"], output_paths = ["node_modules/.cache/vitest"], required_for = ["AEK-INTEGRATION final regression; otherwise approved task risk"], authorization_source = "Current task approval required; see integration evidence for this run" },
+  { id = "typecheck", argv = ["npm", "run", "typecheck"], cwd = ".", effects = ["No emit, incremental disabled"], output_paths = [], required_for = ["Only when selected and authorized for the task"], authorization_source = "Not authorized for AEK-INTEGRATION" },
+  { id = "typecheck-tests", argv = ["npm", "run", "typecheck:tests"], cwd = ".", effects = ["No emit, incremental disabled"], output_paths = [], required_for = ["Only when selected and authorized for the task"], authorization_source = "Not authorized for AEK-INTEGRATION" },
+  { id = "build", argv = ["npm", "run", "build"], cwd = ".", effects = ["Writes dist and may update tsconfig.tsbuildinfo; agree isolated output first"], output_paths = ["dist", "tsconfig.tsbuildinfo"], required_for = ["Only when selected and authorized for the task"], authorization_source = "Not authorized for AEK-INTEGRATION" }
+]
+required_control_ids = []
+review_criteria = ["Preserve existing behavior, data, identity, offline/PWA and Spanish UI", "Complete diff and new-file review; report unavailable infrastructure and unexecuted checks", "Lint has no usable infrastructure in the documented baseline; no assumed coverage or E2E tooling"]
+independent_review_required_when = ["Significant complexity, shared contracts or persistence/integrity risk", "Architecture for responsibilities, state/data flow, identity, schema or offline changes; security for trust boundaries, sensitive inputs or recovery", "AEK-INTEGRATION: one consolidated independent static review"]
+acceptance_criteria = ["Use actual task criteria and existing RF/RNF/HU/AC identifiers without inventing relationships", "Do not infer reload/offline acceptance from fake-indexeddb, remounts, build or denied networking", "AEK-INTEGRATION: structural/conservation inspection, independent review, real fresh-session discovery of six profiles and skill, npm test preserving 85 existing cases; G6 human approval"]
+
+[business]
+rules = ["Use approved DP decisions and scope-specific criteria; do not promote draft RN/RF/AC or open P decisions into approvals", "Existing training must remain usable offline; later capabilities accepted incrementally", "Local save success corresponds to the confirmed transaction, not React visibility or remote connectivity"]
+protected_invariants = ["Never silently delete, reset or overwrite training data; preserve values, IDs and relationships", "Preserve historical results and distinguish unknown, zero, absent and not-applicable values where contracted", "No implicit future backend/accounts/sync or start of GT-FEAT-01 from methodological closure"]
+pending_product_decisions = ["P-001–P-012, docs/ROADMAP.md; integration resolves none"]
+
+[security]
+protected_resources = ["Personal workout data and real gym-db IndexedDB", "Existing browser profiles, storage, service-worker caches, accounts and credentials", "Historical evidence and other repositories, especially AEK"]
+data_classification = ["Personal training and credentials: never expose or use as fixtures", "Source/configuration and explicitly synthetic fixtures only for this integration"]
+synthetic_test_resources = ["tests/setup.ts and tests/helpers/indexeddb.ts create fresh fake-indexeddb per case and clean connections/globals", "Use owned isolated /tmp resources if needed; no personal browser/database access"]
+recovery_requirements = ["Before any schema change affecting existing data: AC-022, specific approval, independent intact backup, recovery into an empty isolated destination, values/IDs/relationships checked, failure recovery documented", "Do not replace IndexedDB with remote storage without approved migration and synchronization strategy", "Configuration recovery: docs/AEK_INTEGRATION.md; no database operation"]
+
+[permissions]
+authorization_source = "AGENTS.md and current user authorization; this configuration is declarative, not a standing execution grant"
+allowed_phases = []
+writable_paths = []
+read_restrictions = ["No personal data, real browser profiles or credentials; inspect only task-relevant sources", "Installed ECC definitions may be read when relevant; no unrelated filesystem discovery"]
+permitted_command_ids = []
+prohibited_operations = ["sudo", "OS or unrelated file changes", "personal data as fixtures", "forced dependency fixes", "unapproved hooks/plugins/telemetry", "unapproved history rewriting", "publication or relicensing of internal AEK"]
+approval_required_for = ["Implementation outside current concrete approval", "Dependency installation/update", "External network operations", "Destructive operations or personal-data changes", "Schema/data migration subject to AC-022", "Architecture/dependency changes", "Hooks/plugins/telemetry", "Commit, push, merge, publish, deploy; closure does not imply them"]
+final_human_approval_required = true
+
+[tracking]
+task_id_convention = "Existing GT IDs; maintenance IDs only when accepted by PO. INT-001–006 are integration events, not backlog additions."
+requirement_id_convention = "Existing AUD/RF/RNF/HU/AC/RN/DP/P IDs with actual source and approval status"
+evidence_id_convention = "Task/run/event; reject separators, traversal and personal data in IDs"
+evidence_location = "docs/engineering-evidence/<approved-task>/<approved-run>/evidence.md; authorize exact path before creation"
+baseline_policy = "Record actual HEAD, branch, index, unstaged/untracked state; preserve others' changes; original evidence cannot be reconstructed from current bytes"
+checkpoint_location = "The current authorized evidence.md; no duplicate checkpoint required"
+
+[collaboration]
+file_owners = ["One assigned writer per exact file; orchestrator alone writes evidence and integration configuration"]
+resource_owners = ["One verified owner per process/directory/database/browser/service; PID or port alone is insufficient identity"]
+handoff_location = "Current evidence events referencing installed core/HANDOFF.md; compact references instead of duplicate reports"
+review_assignment = "Exact native profile and real participant ID; static reviewers deliver in conversation; no subdelegation or self-review as independent review"
+
+[resolution]
+# Default for future tasks. This integration's explicit one-correction allowance is in its ledger.
+max_attempts_per_blocker = 0
+attempt_definition = "No automatic retries without task-specific budget; AEK-INTEGRATION permits one correction per new blocker, cumulative across phases/sessions/agents"
+blocker_ledger = "Current evidence.md; HIST-COMPARE remains APORTADA, unresolved, 2/2 exhausted (docs/ENGINEERING_BACKLOG.md), no retry"
+
+[integration]
+methodology_location = ".agents/skills/engineering-tdd-workflow/core/"
+adapter_location = ".agents/skills/engineering-tdd-workflow/"
+native_discovery_status = "verified"

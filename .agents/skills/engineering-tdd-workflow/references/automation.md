@@ -1,14 +1,16 @@
 # Automatización local v1.1 — contrato
 
-Esta referencia define el contrato antes de implementar. Una sola CLI usa Node.js
-22 y módulos estándar. Desde la raíz:
+Contrato del adaptador para la CLI de lectura. Node.js 22 y módulos estándar
+son dependencias de esta herramienta, no requisitos de la metodología. El contrato
+neutral está en [DETERMINISTIC_VERIFICATION.md](../core/DETERMINISTIC_VERIFICATION.md).
+Desde la raíz del consumidor, después de incorporar manualmente el adaptador:
 
 ```text
-node .agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.mjs manifest
-node .agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.mjs compare
-node .agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.mjs scope
-node .agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.mjs control
-node --test .agents/skills/gymtracker-tdd-workflow/scripts/workflow-tools.test.mjs
+node .agents/skills/engineering-tdd-workflow/scripts/workflow-tools.mjs manifest
+node .agents/skills/engineering-tdd-workflow/scripts/workflow-tools.mjs compare
+node .agents/skills/engineering-tdd-workflow/scripts/workflow-tools.mjs scope
+node .agents/skills/engineering-tdd-workflow/scripts/workflow-tools.mjs control
+node --test .agents/skills/engineering-tdd-workflow/scripts/workflow-tools.test.mjs
 ```
 
 Cada operación recibe un objeto JSON por stdin, sin flags ni comandos arbitrarios.
@@ -21,7 +23,9 @@ salida solo en destinos autorizados. Nunca redirigir hacia evidencias histórica
 ## Rutas y Git
 
 `root` es la ruta absoluta canónica de un repositorio ordinario con HEAD existente
-y `.git` directorio. No admite repositorios bare, worktrees enlazados, submódulos,
+y `.git` directorio. Un repositorio sin HEAD no está soportado: registrar esa
+limitación, sin crear un commit inicial únicamente para satisfacer la CLI ni
+fabricar una baseline. No admite repositorios bare, worktrees enlazados, submódulos,
 partial clones/promisor (configuración incluso incluida y packs `.promisor`),
 conflictos de índice, enlaces simbólicos ni archivos especiales en el inventario.
 Se rechazan componentes simbólicos de root, metadatos `.git` y cada archivo.
