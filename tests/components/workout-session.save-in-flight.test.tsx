@@ -171,13 +171,9 @@ describe('WorkoutSession manual save in flight', () => {
     },
   )
 
-  it('SAVE-04 releases after a successful write even when onSaved throws synchronously', async () => {
-    const firstWrite = controlledPromise()
-    const nextWrite = controlledPromise()
-    const save = vi.spyOn(gymStore, 'saveWorkoutLog')
-      .mockReturnValueOnce(firstWrite.promise)
-      .mockReturnValueOnce(nextWrite.promise)
-      .mockResolvedValue(undefined)
+  it('SAVE-04 retries a synchronous onSaved failure without repeating a confirmed write', async () => {
+    const write = controlledPromise()
+    const save = vi.spyOn(gymStore, 'saveWorkoutLog').mockReturnValueOnce(write.promise)
     const onSaved = vi.fn<() => void>().mockImplementationOnce(() => {
       throw new Error('Synthetic post-save refresh failure')
     })
@@ -185,18 +181,21 @@ describe('WorkoutSession manual save in flight', () => {
 
     fireEvent.click(saveButton())
     expect.soft(onSaved).not.toHaveBeenCalled()
-    await settle(firstWrite.resolve)
+    await settle(write.resolve)
 
     expect.soft(onSaved).toHaveBeenCalledTimes(1)
     expect.soft(save).toHaveBeenCalledTimes(1)
-    expect.soft(saveButton().disabled).toBe(false)
+    expect.soft(screen.queryByRole('alert')?.textContent).toMatch(/el entrenamiento se guardó/i)
+    expect.soft(screen.queryByRole('button', { name: 'Guardar' })).toBeNull()
     expect.soft(onClose).not.toHaveBeenCalled()
 
-    fireEvent.click(saveButton())
-    expect.soft(save).toHaveBeenCalledTimes(2)
-    await settle(nextWrite.resolve)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Reintentar actualización' }))
+    })
+
     expect.soft(onSaved).toHaveBeenCalledTimes(2)
-    expect(save.mock.calls.map(([log]) => log)).toStrictEqual([expectedLog, expectedLog])
+    expect.soft(screen.queryByRole('alert')).toBeNull()
+    expect(save.mock.calls.map(([log]) => log)).toStrictEqual([expectedLog])
   })
 
   it('SAVE-05 separates an asynchronously rejected onSaved from the settled persistence lock', async () => {

@@ -18,7 +18,9 @@ function hasDuplicateIds(ids: readonly string[]): boolean {
 
 export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSessionProps) {
   const saveInFlight = useRef(false)
+  const latestSaveAttempt = useRef(0)
   const [isSaving, setIsSaving] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<'persistence-error' | 'refreshing' | 'refresh-error' | null>(null)
   const [exercises, setExercises] = useState<LoggedExercise[]>(
     initialLog?.exercises || day.exercises.map(ex => ({
       exerciseId: ex.id,
@@ -54,6 +56,16 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
     })
   }
 
+  const refreshAfterSave = async (attempt: number) => {
+    try {
+      await onSaved()
+      if (latestSaveAttempt.current === attempt) setSaveStatus(null)
+    } catch {
+      // An older callback must not replace the outcome of a more recent save.
+      if (latestSaveAttempt.current === attempt) setSaveStatus('refresh-error')
+    }
+  }
+
   const handleSave = async () => {
     if (hasAmbiguousExerciseIds || saveInFlight.current) return
 
@@ -61,6 +73,18 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
     saveInFlight.current = true
     setIsSaving(true)
 
+    if (saveStatus === 'refresh-error') {
+      try {
+        await refreshAfterSave(latestSaveAttempt.current)
+      } finally {
+        saveInFlight.current = false
+        setIsSaving(false)
+      }
+      return
+    }
+
+    const attempt = ++latestSaveAttempt.current
+    setSaveStatus(null)
     try {
       const loggedExercises = exercises.filter(ex =>
         ex.sets.length > 0 || !day.exercises.some(exercise => exercise.id === ex.exerciseId)
@@ -78,22 +102,22 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
 
       await saveWorkoutLog(log)
     } catch {
-      // Keep progress in memory and allow another manual attempt.
+      setSaveStatus('persistence-error')
       return
     } finally {
       saveInFlight.current = false
       setIsSaving(false)
     }
 
-    try {
-      await onSaved()
-    } catch {
-      // Persistence succeeded; a callback failure must not change the write lock.
-    }
+    setSaveStatus('refreshing')
+    await refreshAfterSave(attempt)
   }
 
   const totalSets = exercises.reduce((sum, ex) => sum + ex.sets.length, 0)
   const targetSets = day.exercises.reduce((sum, ex) => sum + ex.sets, 0)
+  const hasRefreshError = saveStatus === 'refresh-error'
+  const hasPersistenceError = saveStatus === 'persistence-error'
+  const isEditingPaused = isSaving || saveStatus === 'refreshing' || hasRefreshError
 
   return (
     <div className="space-y-6">
@@ -110,9 +134,17 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
         </div>
         <Button onClick={handleSave} disabled={hasAmbiguousExerciseIds || isSaving} className="gap-2">
           <Save className="h-4 w-4" />
-          Guardar
+          {hasRefreshError ? 'Reintentar actualización' : 'Guardar'}
         </Button>
       </div>
+
+      {(hasPersistenceError || hasRefreshError) && (
+        <div role="alert" className="p-4 rounded-lg border border-destructive/30 text-destructive">
+          {hasPersistenceError
+            ? 'No se pudo guardar el entrenamiento. Tus datos siguen en esta sesión. Puedes volver a intentarlo.'
+            : 'El entrenamiento se guardó, pero no se pudo actualizar el historial.'}
+        </div>
+      )}
 
       {/* Progress Indicator */}
       <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary/30">
@@ -151,7 +183,7 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
           Los datos guardados se conservan sin cambios.
         </div>
       ) : (
-        <div className="space-y-4">
+        <fieldset disabled={isEditingPaused} className="min-w-0 space-y-4">
           {day.exercises.map((exercise, index) => (
             <ExerciseLogger
               key={exercise.id}
@@ -161,7 +193,7 @@ export function WorkoutSession({ day, initialLog, onClose, onSaved }: WorkoutSes
               onUpdateSets={(sets) => updateExerciseSets(exercise, sets)}
             />
           ))}
-        </div>
+        </fieldset>
       )}
     </div>
   )

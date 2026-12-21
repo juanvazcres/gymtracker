@@ -19,6 +19,12 @@ Fuente: plan incremental original de Codex/ECC y estado de Git y Smoke Tests rep
 
 Los identificadores GT son etiquetas de planificación propuestas en la conversación; no sustituyen los identificadores funcionales. Las decisiones de producto pendientes y los límites de AGENTS.md se mantienen.
 
+### GT-FEAT-01 — recuperación del guardado manual (2026-12-20)
+
+Una escritura rechazada deja la sesión abierta, conserva los valores y vuelve a habilitar la edición y «Guardar». Si la escritura se confirma y falla el historial, el aviso confirma el guardado y «Reintentar actualización» solo repite la actualización. La edición se pausa entre el inicio de la escritura y la resolución de la actualización para evitar que se pierdan cambios posteriores a la copia enviada.
+
+Los nueve casos focalizados y los 88 de la suite pasaron. El chequeo de tipos y la revisión independiente del cambio final terminaron correctamente. La verificación cubre el guardado manual local con datos sintéticos. El cierre técnico está pendiente de G6. [Registro del incremento](engineering-evidence/GT-FEAT-01/20261220-01/evidence.md).
+
 ### GT-FEAT-01 — exclusión del guardado manual (incremento acotado cerrado)
 
 Rama `fix/gt-feat-01-save-in-flight`; baseline de implementación `2cced076c204086fc3975041d80178a5808df3df`. El PO aprobó G1 y la ejecución autónoma G2–G5 del primer incremento, con cinco rutas y dos intentos por bloqueador. Después aprobó G6 de este incremento y autorizó, de manera independiente, un único commit local de las cinco rutas con mensaje `fix: prevent concurrent workout session saves`. [Evidencia](engineering-evidence/GT-FEAT-01/20261210-02/evidence.md), eventos E07/E08. El cierre es parcial: GT-FEAT-01 no queda completo. Sin autorización de push, merge, despliegue o siguiente incremento.
